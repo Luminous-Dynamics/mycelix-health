@@ -68,6 +68,38 @@ Those results qualify only the prior test set. They do not retroactively qualify
 
 Run #62 also passed the other seven probes: two-resource Provenance+Observation transaction, exact replay with unchanged Observation version, stale ETag handling, same-version concurrent update conflict, transaction rollback, CapabilityStatement and read-only direct SQL observation. Overall Mycelix qualification remains defer for the separate system-level gaps below.
 
+## Conditional-create scale curve
+
+The baseline 128-way test remains a fixed regression probe. A separate
+`probe-conditional-create-scale.sh` measures larger same-identifier workloads
+without changing that baseline corpus:
+
+- Default exploratory sizes are 128, 512 and 1,024; CI runs 512 and 1,024
+  after the baseline probe. Set `CONDITIONAL_CREATE_SIZES=10000` for a
+  separately scheduled stress campaign; the harness accepts sizes up to 10,000.
+- Requests launch in fixed waves (default 32) so concurrency is explicit and
+  reproducible rather than unbounded.
+- Every initial status and response body is preserved. The unique HTTP 201
+  creator establishes the one expected Patient ID; all HTTP 200 responses must
+  identify that same resource.
+- A 409 is retried only when its OperationOutcome identifies the exact
+  `hfj_res_search_url_pkey` conflict. The identical request must retry to HTTP
+  200 for the creator's exact ID. Unknown conflicts and all other statuses
+  fail closed.
+- Final FHIR search cardinality and direct PostgreSQL master/history/current
+  version must each show exactly one durable resource. The SQL observer is
+  checked for read-only status and absence of superuser, create-role and
+  mutation privileges.
+- Each load emits raw per-attempt status/latency, p50/p95/max latency, initial
+  409 rate, recovered conflict count, FHIR cardinality and direct SQL evidence,
+  bound to the CapabilityStatement digest and harness digest.
+
+This produces a measured load/correctness frontier. It deliberately does not
+turn transient 409s into initial successes: the first-attempt conflict rate is
+reported separately from recovery correctness. The 1,024 run is an engineering
+stress target, not a throughput claim. A 10,000 run should be scheduled
+separately after the 1,024 profile establishes safe resource and runtime bounds.
+
 ## Remaining Mycelix qualification boundary
 
 Overall Mycelix qualification remains `defer`. This harness does not exercise the Mycelix consent/revocation commit fence, gateway/outbox crash or lost-acknowledgement recovery, independent recipient-side durable-effect witness, production identity/authentication, enterprise audit, or an independently issued qualification receipt.
