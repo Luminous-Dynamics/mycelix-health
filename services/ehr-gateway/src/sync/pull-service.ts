@@ -57,6 +57,8 @@ export interface PullResult {
 /**
  * Default resource types to fetch from EHR
  */
+type FhirBundleEntry = NonNullable<FhirBundle['entry']>[number];
+
 const DEFAULT_RESOURCE_TYPES = [
   'Patient',
   'Observation',
@@ -100,7 +102,7 @@ export class PullService {
     const sourceSystem = options.sourceSystem || this.config.defaultSourceSystem || 'unknown-ehr';
 
     // Collect all resources into bundle entries
-    const bundleEntries: Array<{ fullUrl?: string; resource: unknown }> = [];
+    const bundleEntries: FhirBundleEntry[] = [];
 
     // Fetch each resource type and collect entries
     for (const resourceType of resourceTypes) {
@@ -179,8 +181,8 @@ export class PullService {
     resourceType: string,
     tokenInfo: TokenInfo,
     options: PullOptions
-  ): Promise<Array<{ fullUrl?: string; resource: unknown }>> {
-    const entries: Array<{ fullUrl?: string; resource: unknown }> = [];
+  ): Promise<FhirBundleEntry[]> {
+    const entries: FhirBundleEntry[] = [];
 
     switch (resourceType) {
       case 'Patient': {
