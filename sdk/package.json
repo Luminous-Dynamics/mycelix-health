@@ -7,14 +7,14 @@
   "module": "dist/index.mjs",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
     },
     "./privacy": {
-      "types": "./dist/privacy/index.d.ts",
       "import": "./dist/privacy/index.mjs",
-      "require": "./dist/privacy/index.js"
+      "require": "./dist/privacy/index.js",
+      "types": "./dist/privacy/index.d.ts"
     }
   },
   "files": [
@@ -39,9 +39,7 @@
   "author": "Luminous Dynamics",
   "license": "AGPL-3.0-or-later",
   "dependencies": {
-    "@holochain/client": "0.20.0",
-    "@bitgo/blake2b": "3.2.4",
-    "@msgpack/msgpack": "3.1.3"
+    "@holochain/client": "0.20.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.30",
@@ -62,7 +60,7 @@
     "directory": "sdk"
   },
   "overrides": {
-    "libsodium": "0.7.15",
-    "libsodium-wrappers": "0.7.15"
+    "libsodium-wrappers": "0.8.4",
+    "libsodium": "0.8.4"
   }
 }
