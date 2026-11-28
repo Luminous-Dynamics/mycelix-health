@@ -206,8 +206,8 @@ jobs:
         run: |
           node -e '
             const p = require("libsodium-wrappers/package.json");
-            if (p.version !== "0.7.15") {
-              throw new Error("Expected libsodium-wrappers 0.7.15, resolved " + p.version);
+            if (p.version !== "0.8.4") {
+              throw new Error("Expected libsodium-wrappers 0.8.4, resolved " + p.version);
             }
             console.log("libsodium-wrappers " + p.version + " pinned");
           '
