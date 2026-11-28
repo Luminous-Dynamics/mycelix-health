@@ -3,12 +3,13 @@
 # Controlled conditional-create scale curve for pinned HAPI R4 + PostgreSQL.
 
 set -euo pipefail
-FHIR_BASE_URL="\${FHIR_BASE_URL:-http://127.0.0.1:8080/fhir}"
-COMPOSE_FILE="\${COMPOSE_FILE:-research/fhir-transaction-harness/compose.yaml}"
-ARTIFACT_DIR="\${ARTIFACT_DIR:-./artifacts/fhir-scale-$(date -u +%Y%m%dT%H%M%SZ)}"
-SIZES="\${CONDITIONAL_CREATE_SIZES:-128,512,1024}"
-BATCH_SIZE="\${CONDITIONAL_CREATE_BATCH_SIZE:-32}"
+FHIR_BASE_URL="${FHIR_BASE_URL:-http://127.0.0.1:8080/fhir}"
+COMPOSE_FILE="${COMPOSE_FILE:-research/fhir-transaction-harness/compose.yaml}"
+ARTIFACT_DIR="${ARTIFACT_DIR:-./artifacts/fhir-scale-$(date -u +%Y%m%dT%H%M%SZ)}"
+SIZES="${CONDITIONAL_CREATE_SIZES:-128,512,1024}"
+BATCH_SIZE="${CONDITIONAL_CREATE_BATCH_SIZE:-32}"
 SYSTEM="urn:mycelix:qualification:synthetic"
+printf 'scale configuration: sizes=%s batch_size=%s fhir_base=%s\n' "$SIZES" "$BATCH_SIZE" "$FHIR_BASE_URL"
 RUN_ID="$(date -u +%s)-$RANDOM-$RANDOM"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
