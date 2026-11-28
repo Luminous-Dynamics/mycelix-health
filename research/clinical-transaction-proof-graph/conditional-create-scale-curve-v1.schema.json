@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mycelix:schema:conditional-create-scale-curve-v1",
+  "title": "Mycelix Synthetic Conditional-Create Scale Curve v1",
+  "description": "Supplemental HAPI R4 server-local load evidence. It does not qualify a Mycelix adapter, consent commit fence, or distributed effect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "capability_statement_sha256",
+    "script_sha256",
+    "compose_file_sha256",
+    "runtime_images_sha256",
+    "postgres_version_sha256",
+    "scale_results",
+    "claim_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability_statement_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "script_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "compose_file_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "runtime_images_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "postgres_version_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "scale_results": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/loadResult"
+      }
+    },
+    "claim_boundary": {
+      "const": "synthetic server-local conditional-create; no Mycelix adapter/consent/distributed exactly-once/production qualification"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "loadResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "run_id",
+        "identifier",
+        "requested_attempts",
+        "initial",
+        "recovered_known_409",
+        "transient_conflict_rate",
+        "final_fhir_cardinality",
+        "patient_id",
+        "latency_seconds",
+        "database_observation",
+        "capability_statement_sha256",
+        "script_sha256",
+        "compose_file_sha256",
+        "runtime_images_sha256",
+        "postgres_version_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requested_attempts": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10000
+        },
+        "initial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "created_201",
+            "existing_200",
+            "transient_409",
+            "other"
+          ],
+          "properties": {
+            "created_201": {
+              "const": 1
+            },
+            "existing_200": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "transient_409": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "other": {
+              "const": 0
+            }
+          }
+        },
+        "recovered_known_409": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transient_conflict_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "final_fhir_cardinality": {
+          "const": 1
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "latency_seconds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "p50",
+            "p95",
+            "max"
+          ],
+          "properties": {
+            "p50": {
+              "type": "number",
+              "minimum": 0
+            },
+            "p95": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "database_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "read_only",
+            "superuser",
+            "can_create_roles",
+            "can_insert",
+            "can_update",
+            "can_delete",
+            "master_rows",
+            "history_rows",
+            "current_version"
+          ],
+          "properties": {
+            "role": {
+              "const": "hapi_observer"
+            },
+            "read_only": {
+              "const": true
+            },
+            "superuser": {
+              "const": false
+            },
+            "can_create_roles": {
+              "const": false
+            },
+            "can_insert": {
+              "const": false
+            },
+            "can_update": {
+              "const": false
+            },
+            "can_delete": {
+              "const": false
+            },
+            "master_rows": {
+              "const": 1
+            },
+            "history_rows": {
+              "const": 1
+            },
+            "current_version": {
+              "const": 1
+            }
+          }
+        },
+        "capability_statement_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "script_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "compose_file_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "runtime_images_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "postgres_version_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}
