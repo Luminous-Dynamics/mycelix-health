@@ -173,6 +173,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify matched libsodium ESM package readiness
+        working-directory: sdk
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { access } from "node:fs/promises";
+          import sodium from "libsodium-wrappers";
+          const wrapperEntry = import.meta.resolve("libsodium-wrappers");
+          const sodiumEntry = import.meta.resolve("libsodium");
+          await access(new URL(wrapperEntry));
+          await access(new URL(sodiumEntry));
+          await sodium.ready;
+          for (const name of [
+            "crypto_generichash",
+            "crypto_sign_keypair",
+            "crypto_aead_xchacha20poly1305_ietf_encrypt"
+          ]) {
+            if (typeof sodium[name] !== "function") {
+              throw new Error("required sodium API missing: " + name);
+            }
+          }
+          console.log(JSON.stringify({
+            wrapper: wrapperEntry,
+            sodium: sodiumEntry,
+            ready: true,
+            required_api_count: 3
+          }, null, 2));
+          NODE
+
       - name: Verify pinned Holochain sodium wrapper
         run: |
           node -e '
