@@ -26,7 +26,17 @@ jq -e '.resourceType=="CapabilityStatement" and .fhirVersion=="4.0.1"
   "$WORK/capability.json" >/dev/null
 CAP_SHA="$(sha256sum "$WORK/capability.json" | cut -d' ' -f1)"
 SCRIPT_SHA="$(sha256sum "$BASH_SOURCE" | cut -d' ' -f1)"
+COMPOSE_SHA="$(sha256sum "$COMPOSE_FILE" | cut -d' ' -f1)"
+docker compose -f "$COMPOSE_FILE" images --format json | jq -S . > "$WORK/runtime-images.json"
+RUNTIME_IMAGES_SHA="$(sha256sum "$WORK/runtime-images.json" | cut -d' ' -f1)"
+docker compose -f "$COMPOSE_FILE" exec -T \
+  -e PGPASSWORD=local-test-only-not-a-secret postgres \
+  psql -X -qAt -v ON_ERROR_STOP=1 -U hapi_test -d hapi -c 'SELECT version();' \
+  > "$WORK/postgres-version.txt"
+POSTGRES_VERSION_SHA="$(sha256sum "$WORK/postgres-version.txt" | cut -d' ' -f1)"
 cp "$WORK/capability.json" "$ARTIFACT_DIR/capability-statement.json"
+cp "$WORK/runtime-images.json" "$ARTIFACT_DIR/runtime-images.json"
+cp "$WORK/postgres-version.txt" "$ARTIFACT_DIR/postgres-version.txt"
 
 for size in $(printf '%s' "$SIZES" | tr ',' ' '); do
   [[ "$size" =~ ^[0-9]+$ ]] && ((size >= 2 && size <= 10000)) || {
@@ -151,6 +161,8 @@ SQL
 
   jq -n --arg run "$RUN_ID" --arg value "$VALUE" --arg id "$patient_id" \
     --arg cap "$CAP_SHA" --arg script "$SCRIPT_SHA" \
+    --arg compose "$COMPOSE_SHA" --arg images "$RUNTIME_IMAGES_SHA" \
+    --arg postgres_version "$POSTGRES_VERSION_SHA" \
     --arg p50 "$p50" --arg p95 "$p95" --arg max "$max" --arg rate "$conflict_rate" \
     --argjson size "$size" --argjson created "$created" --argjson existing "$existing" \
     --argjson conflicts "$conflicts" --argjson recovered "$recovered" \
@@ -161,14 +173,20 @@ SQL
       recovered_known_409:$recovered,transient_conflict_rate:($rate|tonumber),
       final_fhir_cardinality:$count,patient_id:$id,
       latency_seconds:{p50:($p50|tonumber),p95:($p95|tonumber),max:($max|tonumber)},
-      database_observation:$db[0],capability_statement_sha256:$cap,script_sha256:$script}' \
+      database_observation:$db[0],capability_statement_sha256:$cap,script_sha256:$script,
+      compose_file_sha256:$compose,runtime_images_sha256:$images,
+      postgres_version_sha256:$postgres_version}' \
     > "$OUT/summary.json"
   printf 'load=%s 201=%s 200=%s 409=%s p50=%ss p95=%ss max=%ss\n' \
     "$size" "$created" "$existing" "$conflicts" "$p50" "$p95" "$max"
 done
 
 jq -s --arg run "$RUN_ID" --arg cap "$CAP_SHA" --arg script "$SCRIPT_SHA" \
+  --arg compose "$COMPOSE_SHA" --arg images "$RUNTIME_IMAGES_SHA" \
+  --arg postgres_version "$POSTGRES_VERSION_SHA" \
   '{schema_version:1,run_id:$run,capability_statement_sha256:$cap,script_sha256:$script,
+    compose_file_sha256:$compose,runtime_images_sha256:$images,
+    postgres_version_sha256:$postgres_version,
     scale_results:.,claim_boundary:"synthetic server-local conditional-create; no Mycelix adapter/consent/distributed exactly-once/production qualification"}' \
   "$ARTIFACT_DIR"/scale-*/summary.json > "$ARTIFACT_DIR/conditional-create-scale-curve.json"
 echo "Scale curve written to $ARTIFACT_DIR/conditional-create-scale-curve.json"
