@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, fix/zome-license-workspace-inheritance-2026-11-26, fix/crossbeam-epoch-rustsec-2026-11-26, refactor/remove-unused-chrono-workspace-dep-2026-11-26]
   pull_request:
     branches: [main, develop]
 
@@ -141,7 +141,7 @@ jobs:
       # Run on the host rather than a Docker action container. The workspace
       # deliberately resolves sibling crates from ../crates and ../mycelix-core;
       # a container action only mounts GITHUB_WORKSPACE, not these sibling paths.
-      - name: Install Rust for host-native dependency audit
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: rustfmt, clippy
@@ -172,6 +172,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify pinned Holochain sodium wrapper
+        run: |
+          node -e '
+            const p = require("libsodium-wrappers/package.json");
+            if (p.version !== "0.7.13") {
+              throw new Error("Expected libsodium-wrappers 0.7.13, resolved " + p.version);
+            }
+            console.log("libsodium-wrappers " + p.version + " pinned");
+          '
 
       - name: Type check
         run: npm run typecheck
