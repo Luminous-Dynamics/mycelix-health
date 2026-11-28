@@ -72,6 +72,29 @@ The crate has no third-party dependencies and is excluded from the large Holocha
 
 The synthetic authenticator only checks deterministic fixture strings. It does not verify real signatures or hashes. The qualification registry is also a test fixture. These tests validate graph logic only.
 
+## Supplemental FHIR conditional-create scale evidence
+
+The pinned HAPI/PostgreSQL harness now emits
+`conditional-create-scale-curve.json` for 512- and 1,024-attempt same-identifier
+workloads, with an opt-in path to 10,000 attempts. Its companion contract is
+`conditional-create-scale-curve-v1.schema.json`.
+
+This is **supplemental server-only evidence**, not a ninth mandatory v1 probe and
+not a replacement for the eight-probe runtime receipt. Each load point binds the
+CapabilityStatement, harness, Compose file, actual image manifest and PostgreSQL
+version; preserves initial status distribution and retry count; reports
+p50/p95/max; and includes a read-only SQL observer result for master/history/
+current-version cardinality.
+
+The scale evidence must retain transient 409s as initial conflicts even when a
+recognized same-request retry succeeds. A consumer must check the per-attempt
+equations and cross-load identity consistency in code; JSON Schema alone cannot
+prove those relationships. The current runtime receipt v1 does not yet accept
+this supplemental object. Binding it into a future receipt version requires a
+separate verifier change and exact-head tests. It remains a server-local
+contention measurement: it does not qualify Mycelix consent, the adapter, a
+recipient system or distributed exactly-once behavior.
+
 ## Current verifier tests (72 Rust unit tests; current full-head pass pending)
 
 - valid flow with deliberately out-of-order wall-clock observations;
