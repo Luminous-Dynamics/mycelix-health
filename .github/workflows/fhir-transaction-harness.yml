@@ -111,12 +111,26 @@ jobs:
             research/fhir-transaction-harness/evidence/run-62-postgresql-conditional-create-recovered.json \
             | tee artifacts/fhir-qualification-ci/harness-sha256.txt
 
+      - name: Validate scale harness syntax
+        run: bash -n research/fhir-transaction-harness/probe-conditional-create-scale.sh
+
       - name: Execute live FHIR transaction probes
         run: |
           set -euo pipefail
           ARTIFACT_DIR=artifacts/fhir-qualification-ci/probes \
             FHIR_BASE_URL=http://127.0.0.1:8080/fhir \
             bash research/fhir-transaction-harness/probe-transactions.sh
+
+      - name: Execute conditional-create scale curve
+        env:
+          CONDITIONAL_CREATE_SIZES: "512,1024"
+          CONDITIONAL_CREATE_BATCH_SIZE: "32"
+        run: |
+          set -euo pipefail
+          ARTIFACT_DIR=artifacts/fhir-qualification-ci/scale \
+            FHIR_BASE_URL=http://127.0.0.1:8080/fhir \
+            COMPOSE_FILE=research/fhir-transaction-harness/compose.yaml \
+            bash research/fhir-transaction-harness/probe-conditional-create-scale.sh
 
       - name: Capture container logs
         if: always()
