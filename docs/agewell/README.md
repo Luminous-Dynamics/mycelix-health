@@ -271,7 +271,7 @@ Run the reference-policy adversarial tests from the repository root:
 python3 -m unittest scripts.agewell.test_eligibility_reference -v
 ~~~
 
-The reference distinguishes allow, deny, indeterminate and not_required. A missing revocation record, stale revocation check or unavailable verification source is not treated as evidence of an active credential. A task that does not require a credential remains subject to consent and all other applicable controls. This package is a test contract only; authoritative identity, revocation, consent, role and task-policy enforcement still require production integration and review.
+The reference distinguishes allow, deny, indeterminate and not_required. Its current local test suite has 43 named unit tests and exercises 15,360 deterministic credential-state combinations; it is still only a Python reference model, not the production Holochain or consent boundary. A missing revocation record, stale revocation check or unavailable verification source is not treated as evidence of an active credential. A task that does not require a credential remains subject to consent and all other applicable controls. This package is a test contract only; authoritative identity, revocation, consent, role and task-policy enforcement still require production integration and review.
 
 ### Evidence update, 17 December 2026
 

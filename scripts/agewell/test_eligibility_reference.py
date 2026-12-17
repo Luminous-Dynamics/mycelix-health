@@ -2,6 +2,7 @@ import unittest
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from enum import Enum
+from itertools import product as cartesian_product
 
 from scripts.agewell.eligibility_reference import (
     ConsentSnapshot,
@@ -185,6 +186,79 @@ class CredentialEligibilityTests(unittest.TestCase):
             now="not-a-clock",
         )
         self.assertEqual(result.status, DecisionStatus.INDETERMINATE)
+
+    def test_exhaustive_adversarial_matrix_never_false_allows(self):
+        proof_states = [ProofStatus.VALID, ProofStatus.UNVERIFIED, ProofStatus.INVALID, ProofStatus.UNAVAILABLE]
+        revocation_states = [
+            RevocationStatus.ACTIVE,
+            RevocationStatus.SUSPENDED,
+            RevocationStatus.REVOKED,
+            RevocationStatus.NO_RECORD,
+            RevocationStatus.UNAVAILABLE,
+        ]
+        boolean_states = [False, True]
+        expiry_states = ["none", "future", "expired"]
+        freshness_states = ["fresh", "stale", "missing", "future"]
+        digest_states = [False, True]
+
+        cases = 0
+        for proof, revocation, holder_ok, issuer_ok, type_ok, scope_ok, jurisdiction_ok, expiry, freshness, digest_ok in cartesian_product(
+            proof_states,
+            revocation_states,
+            boolean_states,
+            boolean_states,
+            boolean_states,
+            boolean_states,
+            boolean_states,
+            expiry_states,
+            freshness_states,
+            digest_states,
+        ):
+            expires_at = {
+                "none": None,
+                "future": NOW + timedelta(days=30),
+                "expired": NOW - timedelta(days=1),
+            }[expiry]
+            checked_at = {
+                "fresh": NOW - timedelta(seconds=30),
+                "stale": NOW - timedelta(seconds=301),
+                "missing": None,
+                "future": NOW + timedelta(seconds=1),
+            }[freshness]
+            evidence = replace(
+                valid_evidence(),
+                proof_status=proof,
+                revocation_status=revocation,
+                holder_id="did:mycelix:provider-01" if holder_ok else "other-holder",
+                issuer_id="did:mycelix:issuer-01" if issuer_ok else "other-issuer",
+                credential_type="ElderCare" if type_ok else "FirstAid",
+                scopes=frozenset({"safe_transfer_assistance"}) if scope_ok else frozenset({"mobility_support"}),
+                jurisdiction="ZA-GP" if jurisdiction_ok else "ZA-WC",
+                expires_at=expires_at,
+                revocation_checked_at=checked_at,
+                evidence_digest="sha256:" + "a" * 64 if digest_ok else "",
+            )
+            expected_allow = (
+                proof is ProofStatus.VALID
+                and revocation is RevocationStatus.ACTIVE
+                and holder_ok and issuer_ok and type_ok and scope_ok and jurisdiction_ok
+                and expiry in ("none", "future")
+                and freshness == "fresh"
+                and digest_ok
+            )
+            decision = evaluate_credential_requirement(
+                requirement=REQ,
+                evidence=evidence,
+                holder_id="did:mycelix:provider-01",
+                now=NOW,
+            )
+            if expected_allow:
+                self.assertEqual(decision.status, DecisionStatus.ALLOW)
+            else:
+                self.assertNotEqual(decision.status, DecisionStatus.ALLOW)
+            cases += 1
+
+        self.assertEqual(cases, 15_360)
 
     def test_nonempty_credential_id_required(self):
         result = self.evaluate(replace(valid_evidence(), credential_id=" "))

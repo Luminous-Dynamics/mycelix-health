@@ -51,6 +51,8 @@ Measure the full service pathway: identified need → assessment → product sel
 
 The reference decision model has four states: allow, deny, indeterminate, not_required. Credential requirement is separate from consent. not_required does not imply consent; indeterminate is non-authorizing; missing revocation records do not imply active credentials.
 
+The current local reference suite contains 43 named unit tests and an exhaustive matrix of **15,360 deterministic credential-state combinations** across proof status, revocation status, holder/issuer/type/scope/jurisdiction matching, expiry, revocation freshness and evidence-digest presence. The matrix asserts that only fully valid/current/in-scope combinations may return allow. This is a result for the Python reference model only, not the production Holochain or consent boundary.
+
 Run:
 
 ~~~sh
