@@ -89,6 +89,14 @@ Resident, family, community worker and clinician have different roles. Permissio
 ### 7. From one-size-fits-all to evidence-based pathways
 Start from WHO ICOPE and locally appropriate validated measures. Personalization changes how a care plan is implemented; it must not silently change clinical thresholds, invent diagnoses or replace professional judgment.
 
+### 9. From maximal automation to minimum-sufficient, preference-concordant support
+
+For a resident-defined goal, propose the least intrusive support that the person prefers and that is compatible with the authorized care plan and safety constraints. Candidate supports may include environmental modification, task adaptation, human/community assistance, assistive technology or professional assessment. This is not a rigid ladder: urgent clinical pathways and resident preferences may change the order, and the system must never delay required care to try a cheaper option first.
+
+The assistant may compare options and explain trade-offs, but the resident and authorized care team retain decision authority. Refusal, pause, correction and withdrawal are first-class outcomes, not non-compliance.
+
+Measure whether support preserves the person's chosen activity, not simply whether the task was completed by somebody or something else. This guards against the risk that automation can reduce movement or participation even while making services appear more efficient.
+
 ### 8. From isolated devices to interoperable systems
 Use FHIR and established clinical terminology where appropriate; retain a Luminous domain model behind stable adapters. Design for graceful offline operation without allowing stale authority or clinical information to authorize high-risk actions.
 
