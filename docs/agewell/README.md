@@ -1,0 +1,167 @@
+# Luminous AgeWell — Capability-Preserving Care Infrastructure
+
+**Status:** Research and architecture proposal; not an implemented product  
+**Version:** 0.1.0  
+**Date:** 2026-12-17
+
+## Executive recommendation
+
+Build AgeWell as a cross-project integration programme, not as another electronic health record, identity system or robot-first product.
+
+Its objective is to help older people preserve capabilities they value: moving safely, preparing food, communicating, learning, maintaining relationships, making decisions, participating in community life and receiving appropriate support.
+
+The primary optimization target is **resident-defined functional ability under safety, consent, affordability and equity constraints**. Device utilization, alert volume, time-on-platform, conversation count and biomarker scores are secondary measures, not proxies for success.
+
+This proposal does not make AgeWell a medical device, clinical decision-support system, care provider or autonomous caregiver. Any future medical-purpose function, clinical deployment or physical assistance requires its own intended-purpose, regulatory, clinical, human-factors and safety assessment.
+
+## Evidence and opportunity
+
+The WHO ICOPE second-edition handbook (2025) provides a practical four-step pathway: basic assessment, in-depth assessment, personalized care planning, and implementation/monitoring. Its domains include cognition, mobility, vitality, vision, hearing, psychological capacity, urinary incontinence, caregiver support and social support. AgeWell should map to this framework rather than invent a proprietary age score.
+
+Recent evidence supports an intervention-first, cautious approach:
+
+- A 2026 systematic review of 30 smart-home studies found potential benefits for safety, independence and quality of life, but substantial heterogeneity and persistent barriers involving privacy, cost, reliability and digital literacy.
+- A December 2026 meta-analysis of 19 socially assistive robot RCTs (2,121 participants) found improvements in cognition and selected psychological outcomes, but no consistent benefit across intrinsic-capacity domains; participants receiving robot interventions recorded fewer daily steps. This warns against assistance that inadvertently displaces resident activity.
+- A 2026 review of 34 care-robot RCTs (2,476 participants) found low/very-low certainty for most outcomes and prediction intervals that included no effect in new settings. Robots should be adjuncts to human care, not substitutes.
+- A widely cited analysis estimated small meaningful changes around 0.5 SPPB points and 0.05 m/s gait speed. These are reference estimates, not universal thresholds.
+
+The opportunity is to connect proven human-led interventions to better coordination, appropriate environmental adaptation and robust outcome measurement—not to claim that an AI companion or sensor network itself extends lifespan.
+
+## Public-repository foundations and boundaries
+
+This proposal is grounded in public repositories and does not depend on or modify the private monorepo.
+
+| System | Existing public foundation observed | AgeWell role | Boundary to respect |
+|---|---|---|---|
+| [Mycelix Health](https://github.com/Luminous-Dynamics/mycelix-health) | Patient, provider, records, consent, FHIR bridge/mapping and health-crypto/ZK work are documented. The FHIR bridge README lists Patient, Observation, Condition, MedicationRequest, AllergyIntolerance, Immunization, Procedure, DiagnosticReport and CarePlan mappings. | Clinical record references, healthcare interoperability, consent integration, provider credential references and clinical governance boundaries. | Repository documents disagree about active zomes and maturity. CONTRACT.md describes 17 active zomes; README and SCOPE_AUDIT describe broader inventories. Audit pinned source and executable conformance before relying on a capability. CONTRACT.md explicitly says CDS checks are best-effort, not authoritative. |
+| [Mycelix](https://github.com/Luminous-Dynamics/mycelix) | Commons DNA declares care-related domains; public code includes care matching and care-timebank concepts. | Community care requests/offers and mutual-aid coordination, subject to verified credentials and resident authorization. | The inspected care-matching coordinator contains a placeholder trust score of 0.5. It must never be used as verified provider competence, authority or safety. |
+| [Symthaea](https://github.com/Luminous-Dynamics/symthaea) | README documents a healthcare ZK range-proof primitive, selective disclosure research and an explicit research-correction process. | Bounded interaction, summaries, uncertainty-aware planning, evidence retrieval and optional privacy-preserving attestations. | A ZK proof establishes a statement about supplied data under a circuit; it does not prove sensor accuracy, clinical interpretation or patient safety. README disclaims HIPAA/eIDAS certification. |
+| [Sol-Atlas Leptos](https://github.com/Luminous-Dynamics/sol-atlas-leptos) | Public Cargo metadata describes a Leptos WebGL globe; sol-atlas-core supplies shared geo types/math and uses H3. | Proposed AgeSpace layers for service accessibility, community assets and environmental context. | The inspected package is described around energy infrastructure, vaults and maglev corridors. Indoor mapping, wheelchair routing and age-friendly accessibility are new work, not existing demonstrated capabilities. |
+| [Symtropy](https://github.com/Luminous-Dynamics/symtropy) | Public architecture documents N-dimensional rigid-body physics, collision detection, constraints and replay. | Offline simulation and test fixtures for assistive-device concepts; later, a bridge to separately qualified devices. | The inspected architecture does not establish qualification for physical contact with frail people. Its determinism notes do not guarantee cross-platform bitwise equality. Simulation is not physical safety evidence. |
+
+### Integration decision
+
+Keep the Capability and Care Graph (CCG) as an AgeWell domain model. Do not duplicate patient identity, clinical records, consent, provider credentials or community-care service registries that already have owners elsewhere.
+
+Use versioned adapters:
+- CCG to Mycelix Health/FHIR for clinically governed assessments, observations and care-plan references.
+- CCG to Mycelix Commons for care-service coordination, only after verified credentials and explicit authorization.
+- CCG to Sol-Atlas for privacy-filtered environmental and accessibility facts.
+- CCG to Symthaea for proposals and summaries; Symthaea does not gain authority to execute.
+- CCG to Symtropy for simulation/test outputs and, only after separate qualification, device capability declarations.
+
+## Paradigm shifts
+
+### 1. From age scores to capability trajectories
+Do not reduce a person to a single biological-age, frailty or model-generated risk score. Preserve domain-level measurements, goals, context, uncertainty and change over time. A person can have stable intrinsic capacity but lose independence because their environment becomes inaccessible.
+
+### 2. From monitoring to capability restoration
+For each problem, first ask whether an environmental, social or workflow change removes the barrier. Repositioning storage, improving lighting, adapting a bathroom, arranging transport or improving hearing access may be safer and cheaper than adding a robot or sensor.
+
+### 3. From task automation to agency-preserving assistance
+Prefer the least intrusive support that helps the resident perform the activity they value. Do not optimize for tasks completed by machines. Measure choice, effort, participation and independence.
+
+### 4. From prediction to decision-quality evidence
+An anomaly is not a diagnosis; inactivity is not proof of a fall; a low model score is not proof of incapacity. Record the observation, source, uncertainty and appropriate next step. Abstain and ask for human observation when information is inadequate.
+
+### 5. From centralized surveillance to data minimization
+Camera-free and local-first should be the default where the use case permits. Collect the minimum necessary signal, retain it only for a defined purpose and period, and expose derived observations rather than raw streams wherever possible.
+
+### 6. From an AI caregiver to an accountable care network
+Resident, family, community worker and clinician have different roles. Permission to view information is not permission to decide, edit a plan, prescribe, transfer a person or control a device. Authority must be scoped, current, attributable and revocable.
+
+### 7. From one-size-fits-all to evidence-based pathways
+Start from WHO ICOPE and locally appropriate validated measures. Personalization changes how a care plan is implemented; it must not silently change clinical thresholds, invent diagnoses or replace professional judgment.
+
+### 8. From isolated devices to interoperable systems
+Use FHIR and established clinical terminology where appropriate; retain a Luminous domain model behind stable adapters. Design for graceful offline operation without allowing stale authority or clinical information to authorize high-risk actions.
+
+## Proposed architecture
+
+1. **Resident and care network:** goals, preferences, self-report, clinician/caregiver observations and support relationships.
+2. **Capability and Care Graph:** temporal functional assessments, activities, environmental constraints, interventions, outcomes and adverse events.
+3. **Mycelix Health:** clinical records, provider identity/credentials, consent and FHIR exchange.
+4. **Mycelix Commons:** community service requests/offers and coordination, subject to verified credentials and explicit authority.
+5. **Symthaea:** bounded assistant and evidence-grounded planning. Every generated action is a proposal, not authority.
+6. **Sol-Atlas AgeSpace:** environmental and community accessibility layers with uncertainty and provenance.
+7. **Symtropy:** simulation/test tooling for assistive mechanisms; no unsupervised physical interaction in the initial programme.
+8. **Independent assurance:** policy enforcement, audit, risk controls, incident review and outcome verification outside the generative model.
+
+## Non-negotiable invariants
+
+- No diagnosis, prescribing, medication change or clinical triage solely by generative model.
+- No automated capacity determination, guardianship decision or override of a resident's valid choice.
+- No physical actuation without a device-specific safety case, verified authority and independent interlock.
+- No raw PHI or identifiable sensor stream on a public/shared ledger by default.
+- No ZK attestation interpreted as proof of source-data accuracy or clinical truth.
+- No silent data loss during FHIR import/export; unsupported fields/resources are reported or quarantined.
+- No use of placeholder trust values for caregiver authorization.
+- No inference of normality from missing, stale, failed or unobserved data.
+- No success claim based only on build, unit tests, simulation, adoption or alert counts.
+
+## Safety, privacy and South African deployment
+
+- Obtain ethics review, appropriate consent, clinical governance and a registered/qualified delivery partner before enrolling residents in research or care pilots.
+- Complete a POPIA privacy impact assessment and define responsible-party/operator roles, purposes, retention, access, breach handling and cross-border transfer requirements.
+- Verify SAHPRA classification and intended purpose before deploying medical-purpose software or devices.
+- For non-medical personal-care robots, assess the applicable edition and scope of ISO 13482. ISO lists its second edition as under publication as of 17 December 2026; medical robots/devices have different pathways.
+- Design for intermittent connectivity, power interruptions, local language, accessibility, low digital literacy, repairability and constrained budgets.
+- Offline mode may support low-risk local functions and encrypted queueing. High-risk actions require fresh authority; offline operation must not bypass revocation, identity or device interlocks. Use short-lived cached permissions and fail closed for high-risk acts.
+- Resident-level locations must not appear in public maps. Community outputs require aggregation and disclosure-risk review.
+
+## Delivery sequence
+
+### Phase 0 — evidence and baseline
+- Resolve Mycelix Health README/CONTRACT/SCOPE_AUDIT discrepancies.
+- Audit buildable FHIR, consent and health zome paths at a pinned commit.
+- Audit Mycelix Commons care-plan and care-matching zomes; remove placeholder trust from authorization paths.
+- Confirm Sol-Atlas data structures and AgeSpace extension point.
+- Confirm Symtropy simulation modules and limitations at a pinned commit.
+- Write threat model, data-flow map, intended-purpose boundary and pilot protocol outline.
+
+### Phase 1 — software-only demonstrator
+- Implement CCG types and synthetic fixture data.
+- Implement FHIR mapping tests for a small declared subset.
+- Implement permission/authority test harness with revoked, expired, delegated, emergency and offline cases.
+- Add one home/neighborhood accessibility fixture.
+- Add a Symthaea proposal-only interface with uncertainty and source provenance.
+- Use Symtropy only for simulation records, never clinical or physical qualification claims.
+
+### Phase 2 — co-design and usability
+Co-design with older adults, caregivers, occupational therapists, community workers and clinicians. Test voice, text, tactile and multilingual interfaces, including users aged 80+, sensory limitations and low digital literacy.
+
+### Phase 3 — supervised field feasibility
+Work with a registered care provider and independent clinical/research partner. Start with capability assessment, environmental modifications and care coordination. Pre-register feasibility, safety, workload, privacy and outcome measures. Do not claim efficacy from a small feasibility pilot.
+
+### Phase 4 — comparative effectiveness
+Only after feasibility and safety gates pass, conduct a suitably powered controlled study with prespecified endpoints, independent evaluation, adverse-event review, subgroup analysis and cost-effectiveness.
+
+## Industry comparison
+
+This is a comparison of public product descriptions, not an independent product test.
+
+| Example | Publicly described strength | AgeWell differentiation to test |
+|---|---|---|
+| [ElliQ](https://elliq.com/) | Companion interaction, wellness prompts, medication reminders, family communication and caregiver app. | Connect goals/care plans to verified functional outcomes, interoperable records, resident-controlled authority and environmental barriers. Do not compete on anthropomorphic companionship alone. |
+| [Nobi](https://www.nobi.life/) | Smart lighting, fall detection/management, room monitoring and care-team alerts. | Complement room-level safety with ICOPE pathways, accessible community context, privacy choices and intervention/outcome tracking. |
+| [SafelyYou](https://www.safely-you.com/) | AI-enabled fall detection/video review, analytics and senior-living workflow integration. Public 2026 announcements show integrations with ECP and PalCare. | Do not claim superior fall detection. Differentiate through camera-minimizing choices, capability model, resident authority, environmental intervention and interoperability. |
+| [Birdie](https://www.birdie.care/) | Home-care record, rostering and AI-assisted assessment/care-plan drafting. | Add a structured capability trajectory, spatial accessibility layer and independently qualified authority/evidence model. Preserve workflow integration rather than adding administrative burden. |
+
+Vendor feature descriptions and performance claims are not independent efficacy evidence. Direct comparison requires common protocols, equivalent datasets, independent evaluation and transparent geography/pricing assumptions.
+
+## External references
+
+- [WHO ICOPE handbook, second edition (2025)](https://www.who.int/publications/i/item/integrated-care-for-older-people-%28-icope%29-guidance-for-person-centred-assessment-and-pathways-in-primary-care)
+- [WHO Age-Friendly Cities and Communities](https://www.who.int/initiatives/age-friendly-world)
+- [HL7 FHIR R4](https://hl7.org/fhir/R4/)
+- [interRAI status and outcome scales](https://interrai.org/applications/status-and-outcome-scales/)
+- [Meaningful change in physical performance measures](https://pubmed.ncbi.nlm.nih.gov/16696738/)
+- [2026 smart-home systematic review](https://pubmed.ncbi.nlm.nih.gov/42340095/)
+- [2026 socially assistive robot meta-analysis](https://pubmed.ncbi.nlm.nih.gov/42987450/)
+- [2026 care-robot RCT review](https://www.jmir.org/2026/1/e95232/)
+- [ISO 13482 second-edition status](https://committee.iso.org/standard/83498.html)
+- [Stats SA: Healthy ageing in South Africa, 2002–2024](https://www.statssa.gov.za/?p=19307)
+
+## Claims discipline
+
+This is a proposed architecture and work programme. It does not claim that AgeWell, CCG, AgeSpace, clinical workflows, medical-device software, robots or longevity interventions are implemented, clinically validated, secure by certification, or ready for deployment. Each capability must be established by pinned source, reproducible tests, independent review and, where applicable, clinical/regulatory evidence.
