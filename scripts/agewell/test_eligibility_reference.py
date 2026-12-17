@@ -146,6 +146,27 @@ class CredentialEligibilityTests(unittest.TestCase):
         result = self.evaluate(requirement=replace(REQ, max_revocation_age_seconds=-1))
         self.assertEqual(result.reason_code, "credential_policy_invalid")
 
+    def test_malformed_requirement_is_indeterminate(self):
+        result = self.evaluate(requirement=replace(REQ, required_scope=None))
+        self.assertEqual(result.reason_code, "credential_policy_invalid")
+
+    def test_malformed_scope_collection_denies(self):
+        result = self.evaluate(replace(valid_evidence(), scopes=None))
+        self.assertEqual(result.reason_code, "credential_scope_data_invalid")
+
+    def test_malformed_credential_id_denies(self):
+        result = self.evaluate(replace(valid_evidence(), credential_id=None))
+        self.assertEqual(result.reason_code, "credential_id_missing")
+
+    def test_expiry_before_issuance_denies(self):
+        evidence = replace(
+            valid_evidence(),
+            expires_at=NOW - timedelta(days=60),
+            issued_at=NOW - timedelta(days=30),
+        )
+        result = self.evaluate(evidence)
+        self.assertEqual(result.reason_code, "credential_time_interval_invalid")
+
     def test_invalid_utc_clock_is_indeterminate(self):
         naive_now = datetime(2026, 12, 17, 12, 0)
         result = evaluate_credential_requirement(
@@ -153,6 +174,15 @@ class CredentialEligibilityTests(unittest.TestCase):
             evidence=valid_evidence(),
             holder_id="did:mycelix:provider-01",
             now=naive_now,
+        )
+        self.assertEqual(result.status, DecisionStatus.INDETERMINATE)
+
+    def test_non_datetime_clock_is_indeterminate(self):
+        result = evaluate_credential_requirement(
+            requirement=REQ,
+            evidence=valid_evidence(),
+            holder_id="did:mycelix:provider-01",
+            now="not-a-clock",
         )
         self.assertEqual(result.status, DecisionStatus.INDETERMINATE)
 
@@ -217,6 +247,12 @@ class ConsentAndAuthorizationTests(unittest.TestCase):
     def test_denied_credential_blocks_authorization(self):
         credential = CredentialDecision(DecisionStatus.DENY, "credential_revoked")
         self.assertEqual(self.auth(credential=credential).status, DecisionStatus.DENY)
+
+    def test_unknown_credential_decision_is_indeterminate(self):
+        class UnknownDecisionStatus(str, Enum):
+            UNKNOWN = "unknown"
+        credential = CredentialDecision(UnknownDecisionStatus.UNKNOWN, "unknown")
+        self.assertEqual(self.auth(credential=credential).reason_code, "credential_decision_unknown")
 
     def test_no_credential_requirement_with_valid_consent_allows(self):
         credential = CredentialDecision(DecisionStatus.NOT_REQUIRED, "credential_not_required")

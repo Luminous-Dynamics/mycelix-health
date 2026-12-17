@@ -87,7 +87,11 @@ class AuthorizationDecision:
 
 
 def _aware(value: Optional[datetime]) -> bool:
-    return value is not None and value.tzinfo is not None and value.utcoffset() is not None
+    return (
+        isinstance(value, datetime)
+        and value.tzinfo is not None
+        and value.utcoffset() is not None
+    )
 
 
 def evaluate_credential_requirement(
@@ -107,10 +111,15 @@ def evaluate_credential_requirement(
         return CredentialDecision(DecisionStatus.NOT_REQUIRED, "credential_not_required")
 
     if (
-        not requirement.credential_type.strip()
+        not isinstance(requirement.credential_type, str)
+        or not requirement.credential_type.strip()
+        or not isinstance(requirement.required_scope, str)
         or not requirement.required_scope.strip()
+        or not isinstance(requirement.jurisdiction, str)
         or not requirement.jurisdiction.strip()
+        or not isinstance(requirement.expected_issuer_id, str)
         or not requirement.expected_issuer_id.strip()
+        or type(requirement.max_revocation_age_seconds) is not int
         or requirement.max_revocation_age_seconds < 0
     ):
         return CredentialDecision(DecisionStatus.INDETERMINATE, "credential_policy_invalid")
@@ -118,13 +127,13 @@ def evaluate_credential_requirement(
         return CredentialDecision(DecisionStatus.INDETERMINATE, "evaluation_clock_invalid")
     if evidence is None:
         return CredentialDecision(DecisionStatus.DENY, "credential_missing")
-    if not evidence.credential_id.strip():
+    if not isinstance(evidence.credential_id, str) or not evidence.credential_id.strip():
         return CredentialDecision(DecisionStatus.DENY, "credential_id_missing")
-    if not evidence.holder_id or evidence.holder_id != holder_id:
+    if not isinstance(evidence.holder_id, str) or not evidence.holder_id or evidence.holder_id != holder_id:
         return CredentialDecision(DecisionStatus.DENY, "holder_mismatch")
-    if evidence.credential_type != requirement.credential_type:
+    if not isinstance(evidence.credential_type, str) or evidence.credential_type != requirement.credential_type:
         return CredentialDecision(DecisionStatus.DENY, "credential_type_mismatch")
-    if evidence.issuer_id != requirement.expected_issuer_id:
+    if not isinstance(evidence.issuer_id, str) or evidence.issuer_id != requirement.expected_issuer_id:
         return CredentialDecision(DecisionStatus.DENY, "issuer_mismatch")
 
     if evidence.proof_status is ProofStatus.UNVERIFIED:
@@ -135,7 +144,7 @@ def evaluate_credential_requirement(
         return CredentialDecision(DecisionStatus.INDETERMINATE, "issuer_proof_unavailable")
     if evidence.proof_status is not ProofStatus.VALID:
         return CredentialDecision(DecisionStatus.INDETERMINATE, "issuer_proof_unknown")
-    if not evidence.evidence_digest.strip():
+    if not isinstance(evidence.evidence_digest, str) or not evidence.evidence_digest.strip():
         return CredentialDecision(DecisionStatus.DENY, "evidence_digest_missing")
 
     if not _aware(evidence.issued_at):
@@ -145,12 +154,18 @@ def evaluate_credential_requirement(
     if evidence.expires_at is not None:
         if not _aware(evidence.expires_at):
             return CredentialDecision(DecisionStatus.DENY, "expiry_time_invalid")
+        if evidence.expires_at <= evidence.issued_at:
+            return CredentialDecision(DecisionStatus.DENY, "credential_time_interval_invalid")
         if evidence.expires_at <= now:
             return CredentialDecision(DecisionStatus.DENY, "credential_expired")
 
+    if not isinstance(evidence.scopes, (set, frozenset)) or any(
+        not isinstance(scope, str) or not scope.strip() for scope in evidence.scopes
+    ):
+        return CredentialDecision(DecisionStatus.DENY, "credential_scope_data_invalid")
     if requirement.required_scope not in evidence.scopes:
         return CredentialDecision(DecisionStatus.DENY, "scope_mismatch")
-    if evidence.jurisdiction != requirement.jurisdiction:
+    if not isinstance(evidence.jurisdiction, str) or evidence.jurisdiction != requirement.jurisdiction:
         return CredentialDecision(DecisionStatus.DENY, "jurisdiction_mismatch")
 
     if evidence.revocation_status is RevocationStatus.REVOKED:
@@ -193,6 +208,8 @@ def authorize_task(
         return AuthorizationDecision(DecisionStatus.DENY, "credential_" + credential_decision.reason_code)
     if credential_decision.status is DecisionStatus.INDETERMINATE:
         return AuthorizationDecision(DecisionStatus.INDETERMINATE, "credential_" + credential_decision.reason_code)
+    if credential_decision.status not in (DecisionStatus.ALLOW, DecisionStatus.NOT_REQUIRED):
+        return AuthorizationDecision(DecisionStatus.INDETERMINATE, "credential_decision_unknown")
 
     if not _aware(now):
         return AuthorizationDecision(DecisionStatus.INDETERMINATE, "evaluation_clock_invalid")
