@@ -91,8 +91,8 @@ class CCGSchemaTests(unittest.TestCase):
         item = copy.deepcopy(self.fixture)
         item["icf_mapping"] = {
             "system": "http://id.who.int/icf",
-            "release": "WHO-ICF-release-to-be-pinned",
-            "code": "e150",
+            "release": "2026-01",
+            "code": "e1602",
             "component": "environmental_factors"
         }
         self.assertTrue(self.errors(item))
@@ -111,6 +111,24 @@ class CCGSchemaTests(unittest.TestCase):
         item = copy.deepcopy(self.env_fixture)
         item["icf_mapping"]["environmental_effect"]["qualifier"] = 9
         self.assertTrue(self.errors(item))
+
+    def test_icf_release_must_be_pinned(self):
+        item = copy.deepcopy(self.fixture)
+        item["icf_mapping"]["release"] = "2025-01"
+        self.assertTrue(self.errors(item))
+
+    def test_environment_barrier_qualifier_must_be_0_to_4(self):
+        item = copy.deepcopy(self.env_fixture)
+        item["icf_mapping"]["environmental_effect"]["qualifier"] = 8
+        self.assertTrue(self.errors(item))
+
+    def test_environment_not_specified_uses_qualifier_eight(self):
+        item = copy.deepcopy(self.env_fixture)
+        item["icf_mapping"]["environmental_effect"] = {
+            "direction": "not_specified",
+            "qualifier": 8
+        }
+        self.assertEqual(self.errors(item), [])
 
     def test_material_assertion_requires_provenance(self):
         item = copy.deepcopy(self.fixture)
