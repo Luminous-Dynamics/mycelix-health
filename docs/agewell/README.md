@@ -14,11 +14,27 @@ The primary optimization target is **resident-defined functional ability under s
 
 This proposal does not make AgeWell a medical device, clinical decision-support system, care provider or autonomous caregiver. Any future medical-purpose function, clinical deployment or physical assistance requires its own intended-purpose, regulatory, clinical, human-factors and safety assessment.
 
+## New semantic foundation: WHO ICF and the capacity–performance gap
+
+AgeWell should align its functional model with the WHO **International Classification of Functioning, Disability and Health (ICF)** rather than create a competing ontology. WHO describes ICF as the international classification for functioning and disability, including environmental factors, and states it is openly permitted for use across WHO Member States under WHO governance ([WHO ICF](https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health)).
+
+The critical ICF distinction is:
+
+- **Capacity:** what a person can do under standardized conditions.
+- **Performance:** what the person actually does in their current environment.
+- **Environmental factors:** barriers and facilitators that influence performance.
+
+WHO's ICF guidance describes performance as functioning in the person's current real-world environment and capacity as ability assessed in a standardized environment. Environmental factors are coded from the person's perspective; an element may be a facilitator for one person and a barrier for another ([ICF manual, performance/capacity](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf), [environmental factors](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf)).
+
+This gives AgeWell a better research target: **measure and reduce avoidable capacity–performance gaps**, without assuming every gap is environmental or that the person is at fault. Preserve the measures separately; do not collapse them into a proprietary capability score.
+
+For activity/participation codes, keep performance and capacity qualifiers separate. For environmental-factor codes, capture barrier/facilitator direction and qualifier. Pin the WHO ICF release and local operationalization used by each deployment; a code alone is not an assessment instrument.
+
 ## Evidence and opportunity
 
-The WHO ICOPE second-edition handbook (2025) provides a practical four-step pathway: basic assessment, in-depth assessment, personalized care planning, and implementation/monitoring. Its domains include cognition, mobility, vitality, vision, hearing, psychological capacity, urinary incontinence, caregiver support and social support. AgeWell should map to this framework rather than invent a proprietary age score.
+Stats SA's 26 February 2026 Healthy Ageing report records 6.6 million people aged 60+ in 2025 (10.5% of the population), up from 3.6 million in 2002. The report also highlights gender, health-service access, household and economic disparities; AgeWell must be designed for those differences, not only affluent retirement settings ([Stats SA report](https://www.statssa.gov.za/?p=19307)).\n\nThe WHO ICOPE second-edition handbook (2025) provides a practical four-step pathway: basic assessment, in-depth assessment, personalized care planning, and implementation/monitoring. Its domains include cognition, mobility, vitality, vision, hearing, psychological capacity, urinary incontinence, caregiver support and social support. AgeWell should map to this framework rather than invent a proprietary age score.
 
-Recent evidence supports an intervention-first, cautious approach:
+Recent evidence supports an intervention-first, cautious approach:\n\n- A 2026 systematic review of home-hazard assessment/modification pooled 10 RCTs (3,191 participants) and reported lower fall incidence (OR 0.69) and medically attended falls (OR 0.59). A modest increase in recorded fall-related injuries was also observed (OR 1.19), reinforcing the need to define reporting and ascertainment consistently ([review](https://pubmed.ncbi.nlm.nih.gov/41874897/)).\n- A 2026 scoping review of embodied robots in rehabilitation for older adults included 11 studies and concluded that evidence was too heterogeneous and preliminary for comparative-effectiveness claims; device-specific safety reporting was often insufficient ([review](https://pubmed.ncbi.nlm.nih.gov/42643471/)).
 
 - A 2026 systematic review of 30 smart-home studies found potential benefits for safety, independence and quality of life, but substantial heterogeneity and persistent barriers involving privacy, cost, reliability and digital literacy.
 - A December 2026 meta-analysis of 19 socially assistive robot RCTs (2,121 participants) found improvements in cognition and selected psychological outcomes, but no consistent benefit across intrinsic-capacity domains; participants receiving robot interventions recorded fewer daily steps. This warns against assistance that inadvertently displaces resident activity.
