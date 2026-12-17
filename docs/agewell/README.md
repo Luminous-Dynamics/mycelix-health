@@ -53,7 +53,7 @@ Architecture implications:
 - Sol-Atlas can map access to fitting, repair and support services without exposing residents' locations.
 - Symthaea may explain options and prepare questions; it must not independently prescribe a product or override professional fitting.
 
-The proposed device/service passport should record product identity/configuration, intended use, qualification status, fit-record reference, responsible provider, maintenance status, repair history, software/firmware version where relevant, recall/out-of-service state and end-of-life status. For example, the WHO ICF 2026-01 browser's e1602 code covers products/technology of urban land development and explicitly includes kerb cuts, pathways, signposting and street lighting; this is a better example mapping for an urban kerb-cut barrier than the broad e160 parent. It must not imply regulatory approval or clinical suitability.
+The proposed device/service passport should record product identity/configuration, intended use, qualification status, fit-record reference, responsible provider, maintenance status, repair history, software/firmware version where relevant, recall/out-of-service state and end-of-life status. For example, in the WHO ICF classification, e1602 is the category for products and technology of urban land development; its published description includes kerb cuts, ramps, pathways, signposting and street lighting. The CCG schema pins the 2026-01 release, and implementation must resolve the code against that exact release before production use; the JSON schema currently checks structural format, not full WHO code membership. It must not imply regulatory approval or clinical suitability.
 
 ## Evidence and opportunity
 
