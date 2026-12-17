@@ -9,3 +9,10 @@ AgeWell now has a source-mapped, non-production lifecycle state-machine contract
 - [Lifecycle adversarial tests](../../scripts/agewell/test_at_lifecycle_reference.py)
 
 This reuses the existing Commons \`SharedResource\`, \`Booking\`, \`Usage\`, \`Maintenance\` and \`Tool/Lending\` primitives. It does not add a new marketplace. It makes explicit the missing orchestration between assessment, fitting, training, use, repair/continuity, reassessment, return, refurbishment, inspection and reuse.
+
+
+Run the lifecycle reference tests from the repository root:
+
+~~~sh
+python3 -m unittest scripts.agewell.test_at_lifecycle_reference -v
+~~~

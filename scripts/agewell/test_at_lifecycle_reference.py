@@ -137,6 +137,7 @@ class LifecycleTransitionTests(unittest.TestCase):
         p = apply(p, EventType.REPAIR_STARTED, continuity_ref="continuity:01")
         p = apply(p, EventType.REPAIR_COMPLETED)
         p = apply(p, EventType.REASSESSMENT_COMPLETED)
+        self.assertEqual(p.stage, Stage.DELIVERED)
         p = apply(p, EventType.FITTING_COMPLETED)
         p = apply(p, EventType.TRAINING_COMPLETED)
         p = apply(p, EventType.USE_STARTED)
@@ -148,14 +149,14 @@ class LifecycleTransitionTests(unittest.TestCase):
         p = apply(p, EventType.LOAN_RETURNED)
         self.assertEqual(p.stage, Stage.RETURNED)
 
-    def test_return_to_refurbished_reuse(self):
+    def test_return_to_refurbished_reuse_creates_ready_inventory_state(self):
         p = ready_to_use()
         p = apply(p, EventType.LOAN_RETURNED)
         p = apply(p, EventType.REFURBISHMENT_STARTED)
         p = apply(p, EventType.REFURBISHMENT_COMPLETED, product_ref="product:serial:001")
         self.assertEqual(p.stage, Stage.READY_FOR_REUSE)
-        p = apply(p, EventType.PRODUCT_ALLOCATED, product_ref="product:serial:002")
-        self.assertEqual(p.product_ref, "product:serial:002")
+        with self.assertRaisesRegex(ValueError, "invalid_stage_transition"):
+            apply(p, EventType.PRODUCT_ALLOCATED, product_ref="product:serial:001")
 
     def test_refurbishment_cannot_change_product_identity(self):
         p = ready_to_use()
@@ -172,13 +173,19 @@ class LifecycleTransitionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "product_ref_missing"):
             apply(p, EventType.PRODUCT_ALLOCATED)
 
-    def test_same_product_cannot_be_reissued_for_reuse_without_new_allocation(self):
-        p = ready_to_use()
-        p = apply(p, EventType.LOAN_RETURNED)
-        p = apply(p, EventType.REFURBISHMENT_STARTED)
-        p = apply(p, EventType.REFURBISHMENT_COMPLETED, product_ref="product:serial:001")
-        with self.assertRaisesRegex(ValueError, "same_product_reuse_requires_new_allocation_record"):
-            apply(p, EventType.PRODUCT_ALLOCATED, product_ref="product:serial:001")
+    def test_reused_product_can_be_allocated_to_a_new_service_case(self):
+        old_case = ready_to_use()
+        old_case = apply(old_case, EventType.LOAN_RETURNED)
+        old_case = apply(old_case, EventType.REFURBISHMENT_STARTED)
+        old_case = apply(old_case, EventType.REFURBISHMENT_COMPLETED, product_ref="product:serial:001")
+        self.assertEqual(old_case.stage, Stage.READY_FOR_REUSE)
+
+        new_case = LifecycleProjection(case_ref="case:synthetic-02")
+        new_case = apply(new_case, EventType.NEED_IDENTIFIED)
+        new_case = apply(new_case, EventType.ASSESSMENT_COMPLETED)
+        new_case = apply(new_case, EventType.OPTIONS_REVIEWED)
+        new_case = apply(new_case, EventType.PRODUCT_ALLOCATED, product_ref="product:serial:001")
+        self.assertEqual(new_case.product_ref, "product:serial:001")
 
     def test_recall_blocks_all_further_normal_transitions(self):
         p = ready_to_use()
