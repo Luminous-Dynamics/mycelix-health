@@ -142,7 +142,7 @@ For activity/participation domains, keep distinct:
 - `performance_qualifier`: what the person actually does in their current environment, including assistive products/personal assistance used in daily life.
 - `capacity_qualifier`: what the person can do in a standardized assessment environment.
 
-For environmental-factor domains, record whether the factor is a barrier or facilitator and its qualifier. The ICF qualifier scheme includes 0–4, 8 (not specified) and 9 (not applicable); barrier/facilitator direction must be retained rather than treating the number as an unsigned global score. Pin the ICF release and the locally operationalized assessment procedure.
+For environmental-factor domains, record whether the factor is a barrier or facilitator and its qualifier. The ICF qualifier scheme includes 0–4, 8 (not specified) and 9 (not applicable). For environmental factors, barrier severity is 0–4 and facilitator strength is represented separately as a positive facilitator qualifier; AgeWell stores direction and magnitude in distinct fields. In this JSON contract, direction=not_specified requires qualifier 8, direction=not_applicable requires qualifier 9, and barrier/facilitator use 0–4. Pin the WHO ICF 2026-01 release for this schema version and the locally operationalized assessment procedure. WHO's ICF browser lists 2026-01 as the latest release as of 17 December 2026. A future ICF update requires an explicit schema/profile version change and fixture revalidation.
 
 The JSON assertion schema represents this through optional `icf_mapping`:
 - `system`, `release`, `code`, `component`
@@ -156,7 +156,7 @@ An ICF activity/participation mapping must include at least one of performance o
 
 Example interpretation: a person may show no limitation in a standardized capacity assessment (qualifier 0) but a moderate performance limitation in their neighborhood (qualifier 2). This is a reason to investigate the route and person's goals, not a diagnosis or proof that the route caused the limitation.
 
-References: [WHO ICF](https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health), [WHO ICF manual — performance and capacity](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf), [WHO ICF manual — environmental factors](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf).
+References: [WHO ICF browser — releases](https://icd.who.int/browse/releases/icf/en), [WHO ICF](https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health), [WHO ICF manual — performance and capacity](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf), [WHO ICF manual — environmental factors](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf).
 
 ## 7. FHIR R4 mapping candidates
 
