@@ -15,7 +15,7 @@
   "instrument": {
     "name": "synthetic_environment_accessibility_survey",
     "version": "0.1.0",
-    "item_code": "e160"
+    "item_code": "e1602"
   },
   "event_time": "2026-12-10T08:00:00Z",
   "recorded_time": "2026-12-10T08:07:00Z",
@@ -34,8 +34,8 @@
   },
   "icf_mapping": {
     "system": "http://id.who.int/icf",
-    "release": "WHO-ICF-release-to-be-pinned",
-    "code": "e160",
+    "release": "2026-01",
+    "code": "e1602",
     "component": "environmental_factors",
     "environmental_effect": {
       "direction": "barrier",
