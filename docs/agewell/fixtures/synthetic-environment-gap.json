@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1.0",
+  "assertion_id": "fixture:agewell:assertion:0002",
+  "subject_ref": "fixture:agewell:person:0012",
+  "concept": "activity.walking_to_pharmacy",
+  "value": {
+    "capacity_setting": "standardized_assessment",
+    "real_world_setting": "neighborhood_route",
+    "resident_goal": "walk to the local pharmacy",
+    "interpretation": "synthetic example of a capacity-performance gap"
+  },
+  "unit": null,
+  "result_status": "valid",
+  "epistemic_status": "clinician_assessed",
+  "source_type": "clinician",
+  "source_ref": "fixture:agewell:assessment:0002",
+  "instrument": {
+    "name": "synthetic_icf_activity_assessment",
+    "version": "0.1.0",
+    "item_code": "d450"
+  },
+  "event_time": "2026-12-10T08:00:00Z",
+  "recorded_time": "2026-12-10T08:05:00Z",
+  "valid_until": "2026-12-17T08:00:00Z",
+  "consent_ref": "fixture:agewell:consent:0012",
+  "uncertainty": {
+    "kind": "source",
+    "notes": "Synthetic example only. Qualifiers are illustrative and not a clinical assessment."
+  },
+  "quality_flags": [],
+  "provenance": {
+    "recorded_by": "fixture:independent-assessor",
+    "method": "synthetic_standardized_and_contextual_assessment",
+    "software_version": "fixture-generator-0.2.0",
+    "fixture_id": "capacity-performance-gap-0001"
+  },
+  "icf_mapping": {
+    "system": "http://id.who.int/icf",
+    "release": "2026-01",
+    "code": "d450",
+    "component": "activities_participation",
+    "performance_qualifier": 2,
+    "capacity_qualifier": 0,
+    "environment_ref": "fixture:agewell:environment:jozi-neighborhood-01"
+  }
+}
