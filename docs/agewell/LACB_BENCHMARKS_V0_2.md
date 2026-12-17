@@ -22,6 +22,7 @@ LACB-01 Capability; LACB-02 Well-being; LACB-03 Environment; LACB-04 Care operat
 | LACB-12 Assistance displacement | Detect whether technology replaces resident activity, meaningful human contact or beneficial physical movement. | Resident-selected activity participation, steps where valid/relevant, human-contact time, avoidable substitution, resident-reported agency and adverse effects. |
 | LACB-13 Access-system performance | Evaluate the whole WHO-GATE assistive technology system, not just a product. | Five-P coverage: people, policy/finance, products, provision and personnel; unmet need, time-to-provision, fitting, training, service continuity, repair, reuse and total cost. |
 | LACB-14 Comparative evidence quality | Make cross-study and industry comparisons reproducible and fair. | Preregistered endpoints, active comparator, denominators, risk of bias, confidence and prediction intervals, missingness, subgroup performance, adverse events, cost-effectiveness and replication. |
+| LACB-15 Serviceability authority and concurrency | Evaluate whether a product instance is actually permitted to enter a new use session under fresh, authoritative state. | False ALLOW with active/overlapping holds; stale/unknown recall or hold state; replayed or forked event history; unauthorized release; expired/missing permit; owner-cell outage; hold-versus-permit race; time-to-denial propagation; repair continuity. |
 
 ## 4. Task-matched benchmark families
 
