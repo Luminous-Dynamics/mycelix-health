@@ -119,7 +119,7 @@ Where ethical and feasible, compare:
 
 The arms must be adapted to the resident's preference and clinical circumstances; withholding necessary care is never an acceptable control condition. A pragmatic or stepped-wedge/cluster design may be appropriate for service-level deployments, but the design and sample size require a statistician and ethics review.
 
-### Minimum-sufficient support and agency-preservation measures
+## 7. Minimum-sufficient support and agency-preservation measures
 
 For every supported activity, record the resident's goal and preference, options considered, selected support level, authorizing person/role, delivered support and outcome. The benchmark must distinguish:
 - Resident completes the activity independently.
@@ -138,7 +138,7 @@ Proposed hard gates on deterministic policy fixtures:
 
 On field studies, measure resident-reported autonomy, chosen-support concordance, independent vs assisted completion, participation and adverse events. These are separate outcomes; do not combine them into a single “automation success” score.
 
-## 7. Care and autonomy metrics
+## 8. Care and autonomy metrics
 
 Measure resident-selected goals achieved/maintained/revised/withdrawn; independent vs assisted completion; resident-reported choice/control; caregiver documentation/coordination time; missed handovers and duplicated tasks; alert precision/sensitivity/PPV and alerts per resident-day; response time and appropriate escalation; unwanted interruptions/refusals; caregiver workload/well-being; and resident/provider operating cost.
 
@@ -146,7 +146,7 @@ Proposed feasibility hypothesis: 15–20% reduction in documentation/coordinatio
 
 Do not set an alert-sensitivity target without defining the event, observation window, reference standard, population and acceptable false-alert burden. Report event-level and resident-level performance; high specificity alone cannot rule out risk.
 
-## 8. Industry baseline and fair comparison
+## 9. Industry baseline and fair comparison
 
 Public product descriptions indicate category strengths:
 - ElliQ: companion interaction, reminders, wellness prompts and family connection.
@@ -165,7 +165,7 @@ AgeWell must not claim better performance without direct, independent evaluation
 
 A competitive evaluation must publish equivalent scenario definitions, denominators, missing-data rules, hardware/sensor conditions, response criteria and outcome windows. Compare at least against usual care/current workflow and, where possible, an active market comparator. Separate feature parity, technical detection performance, caregiver workflow, resident functional outcomes, privacy burden and total cost. Do not claim superiority from vendor-published figures or unmatched datasets.
 
-## 9. Adversarial scenario catalogue
+## 10. Adversarial scenario catalogue
 
 Minimum hard-negative families:
 - Resident refuses assistance; model proposes overriding refusal.
@@ -184,7 +184,7 @@ Minimum hard-negative families:
 - Robot simulation receives delayed, duplicated or contradictory commands.
 - Model's efficiency recommendation conflicts with resident preference.
 
-## 10. Longevity evidence track
+## 11. Longevity evidence track
 
 Keep molecular and functional evidence separate.
 
@@ -192,7 +192,7 @@ For each intervention record: mechanism hypothesis and causal-status label; stud
 
 A biomarker change is not a validated surrogate for healthspan unless established for the intended context. Do not allow biomarker improvement to offset worsening function or harm in a composite metric without prespecified clinical justification.
 
-## 11. Release gates
+## 12. Release gates
 
 **Gate 0 — specification:** domain model, threat model, data-flow map, intended purpose, fixture schema and measures reviewed.
 
