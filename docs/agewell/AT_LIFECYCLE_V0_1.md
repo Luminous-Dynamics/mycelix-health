@@ -114,3 +114,12 @@ Proposed engineering targets, not achieved:
 - 100% of known unmet needs remain queryable and visible in denominator reporting; never equate “no item available” with “no need”.
 
 The test contract covers state transitions and provenance-shape checks only. It is not device certification, clinical fitting guidance, safety validation or production authorization.
+
+
+## 7. Serviceability hold integration follow-on
+
+The existing Commons maintenance record is a record of work performed, not a repair-start event. The legacy listing availability boolean is also not a recall or product safety status. These distinctions are preserved in the proposed [Commons Resource Serviceability Hold Integration v0.1](COMMONS_RESOURCE_HOLD_INTEGRATION_V0_1.md).
+
+The new contract scopes immutable holds to a physical product instance, supports overlapping reasons (repair, preventive maintenance, recall, inspection, safety incident), requires continuity evidence for repair and reason-specific evidence on release, and denies new use until every hold is released and all separate recall, fit, training, consent and task-eligibility checks are current.
+
+The deterministic model and adversarial tests are under scripts/agewell/serviceability_reference.py and test_serviceability_reference.py. They are not Holochain authorization or physical-device safety tests. The immediate Commons implementation follow-up is [PR #7020](https://github.com/Luminous-Dynamics/mycelix/pull/7020), which hardens stale availability reads but does not implement the complete hold protocol.
