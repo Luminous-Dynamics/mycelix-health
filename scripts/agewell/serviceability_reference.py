@@ -65,11 +65,13 @@ class UseDecision:
 
 
 def _nonblank(value: str | None, field: str) -> None:
-    if value is None or not value.strip():
+    if not isinstance(value, str) or not value.strip():
         raise TransitionError(f"{field} is required")
 
 
 def _parse_time(value: str) -> datetime:
+    if not isinstance(value, str):
+        raise TransitionError("occurred_at must be an ISO-8601 timestamp")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except (TypeError, ValueError) as exc:
@@ -86,6 +88,8 @@ def event_hash(event: HoldEvent) -> str:
 
 def active_holds(ledger: ServiceabilityLedger) -> dict[str, str]:
     """Replay and validate all events; return active hold ID -> reason."""
+    _nonblank(ledger.owner_ref, "owner_ref")
+    _nonblank(ledger.product_ref, "product_ref")
     holds: dict[str, str] = {}
     seen_event_ids: set[str] = set()
     seen_hold_ids: set[str] = set()
@@ -93,7 +97,7 @@ def active_holds(ledger: ServiceabilityLedger) -> dict[str, str]:
     previous_time: datetime | None = None
 
     for expected_sequence, event in enumerate(ledger.events, start=1):
-        if event.sequence != expected_sequence:
+        if type(event.sequence) is not int or event.sequence != expected_sequence:
             raise TransitionError("event sequence must be contiguous")
         _nonblank(event.event_id, "event_id")
         if event.event_id in seen_event_ids:
@@ -223,7 +227,7 @@ def evaluate_use(
         deny.append("active_serviceability_hold")
     if listing_available is False:
         deny.append("resource_not_listed_as_available")
-    elif listing_available is None:
+    elif listing_available is not True:
         indeterminate.append("listing_availability_unknown")
 
     if recall_state == "recalled":
@@ -243,12 +247,12 @@ def evaluate_use(
 
     if consent is False:
         deny.append("consent_not_granted")
-    elif consent is None:
+    elif consent is not True:
         indeterminate.append("consent_unknown")
 
     if task_eligible is False:
         deny.append("task_eligibility_denied")
-    elif task_eligible is None:
+    elif task_eligible is not True:
         indeterminate.append("task_eligibility_unknown")
 
     if status_freshness != "fresh":
