@@ -258,6 +258,28 @@ class ServiceabilityReferenceTests(unittest.TestCase):
         self.assertEqual(allowed(base_ledger(), task_eligible=False).decision, "deny")
         self.assertEqual(allowed(base_ledger(), task_eligible=None).decision, "indeterminate")
 
+    def test_empty_owner_or_product_reference_is_rejected(self):
+        with self.assertRaisesRegex(TransitionError, "owner_ref"):
+            active_holds(ServiceabilityLedger(owner_ref=" ", product_ref=PRODUCT))
+        with self.assertRaisesRegex(TransitionError, "product_ref"):
+            active_holds(ServiceabilityLedger(owner_ref=OWNER, product_ref=" "))
+
+    def test_malformed_availability_consent_and_eligibility_are_indeterminate(self):
+        self.assertEqual(allowed(base_ledger(), listing_available="true").decision, "indeterminate")
+        self.assertEqual(allowed(base_ledger(), consent="yes").decision, "indeterminate")
+        self.assertEqual(allowed(base_ledger(), task_eligible=1).decision, "indeterminate")
+
+    def test_non_string_timestamp_is_rejected_as_transition_error(self):
+        ledger = base_ledger()
+        event = build_event(
+            ledger, event_id="e1", occurred_at=T0, operation="place",
+            hold_id="h1", reason="inspection",
+        )
+        event = HoldEvent(**{**event.__dict__, "occurred_at": None})
+        with self.assertRaisesRegex(TransitionError, "ISO-8601"):
+            append_event(ledger, event)
+
+
     def test_product_instance_mismatch_is_rejected(self):
         ledger = base_ledger()
         event = build_event(
