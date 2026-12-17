@@ -83,6 +83,8 @@ Fields: resource_id, resource_type, capability_declaration_ref, provider_credent
 
 A device is unavailable for safety-critical use unless its qualification and maintenance state are current.
 
+For physical products, consider a linked **device/service passport** rather than embedding all manufacturing/service details in a clinical assertion. Candidate fields include product identifier and configuration, intended use, regulatory/qualification state and evidence reference, fit/configuration reference, responsible provider, maintenance due date, repair history, software/firmware version, recall/out-of-service state, loan status and end-of-life disposition. It is provenance, not certification; clinical fit and user suitability remain the responsibility of qualified people and the applicable regulatory pathway.
+
 ### CarePlanRef
 A reference to an authorized care plan held in Mycelix Health or an authorized provider system. CCG may maintain goal relationships, but must not become a second clinical care-plan authority.
 
