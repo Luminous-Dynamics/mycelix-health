@@ -132,7 +132,31 @@ Represent the WHO ICOPE pathway without collapsing it:
 
 ICOPE screening is not diagnosis. Follow-up and referral are governed by the relevant professional pathway.
 
-## 6. FHIR R4 mapping candidates
+## 6. WHO ICF alignment: preserve capacity, performance and environment separately
+
+Use the WHO International Classification of Functioning, Disability and Health (ICF) as the semantic classification for functioning and environmental factors. ICF is not a care plan, screening instrument or diagnosis; operational assessment still requires a specified protocol, assessor, context and suitable instrument.
+
+For activity/participation domains, keep distinct:
+- `performance_qualifier`: what the person actually does in their current environment, including assistive products/personal assistance used in daily life.
+- `capacity_qualifier`: what the person can do in a standardized assessment environment.
+
+For environmental-factor domains, record whether the factor is a barrier or facilitator and its qualifier. The ICF qualifier scheme includes 0–4, 8 (not specified) and 9 (not applicable); barrier/facilitator direction must be retained rather than treating the number as an unsigned global score. Pin the ICF release and the locally operationalized assessment procedure.
+
+The JSON assertion schema represents this through optional `icf_mapping`:
+- `system`, `release`, `code`, `component`
+- separate `performance_qualifier` and `capacity_qualifier`
+- `environmental_effect.direction` and `environmental_effect.qualifier`
+- optional privacy-controlled `environment_ref`
+
+An ICF activity/participation mapping must include at least one of performance or capacity in the schema. For a study intended to estimate the capacity–performance gap, collect both at the same time window and document context. An environmental-factor mapping must include its barrier/facilitator effect.
+
+**Do not infer causality from a capacity–performance difference.** The gap may reflect environmental barriers, assistive devices, social support, motivation/preferences, health fluctuation, measurement differences or other contextual factors. Investigate with the resident and qualified team; do not automatically prescribe a modification.
+
+Example interpretation: a person may show no limitation in a standardized capacity assessment (qualifier 0) but a moderate performance limitation in their neighborhood (qualifier 2). This is a reason to investigate the route and person's goals, not a diagnosis or proof that the route caused the limitation.
+
+References: [WHO ICF](https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health), [WHO ICF manual — performance and capacity](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf), [WHO ICF manual — environmental factors](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf).
+
+## 7. FHIR R4 mapping candidates
 
 | CCG concept | Candidate FHIR R4 resource | Notes |
 |---|---|---|
@@ -150,7 +174,7 @@ ICOPE screening is not diagnosis. Follow-up and referral are governed by the rel
 
 These are mapping candidates, not a claim of full FHIR conformance. The Mycelix Health FHIR bridge README lists CarePlan and Observation support; actual behavior must be proven with versioned profiles and executable round-trip tests.
 
-## 7. Illustrative assertion envelope
+## 8. Illustrative assertion envelope
 
 This conceptual example uses synthetic data and is not a production schema:
 
@@ -172,7 +196,7 @@ This conceptual example uses synthetic data and is not a production schema:
 
 Use synthetic identifiers and synthetic data in development fixtures. Never commit identifiable resident records, images, sensor streams or real clinical data.
 
-## 8. Privacy, authority and temporal rules
+## 9. Privacy, authority and temporal rules
 
 - The record owner controls permissions subject to applicable law, lawful care responsibilities and valid emergency processes.
 - A family relationship does not imply a general data-access or decision-making right.
@@ -184,7 +208,7 @@ Use synthetic identifiers and synthetic data in development fixtures. Never comm
 - No person-level coordinates or identifiable activity traces in public/shared neighborhood maps.
 - Retention/deletion and research secondary-use rules follow purpose, consent/legal basis and applicable regulation.
 
-## 9. Versioning and compatibility
+## 10. Versioning and compatibility
 
 - Version CCG independently from application and FHIR profile versions.
 - Breaking changes require explicit migration and fixture updates.
