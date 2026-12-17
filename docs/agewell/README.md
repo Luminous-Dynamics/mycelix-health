@@ -254,3 +254,27 @@ The validator checks JSON shape, provenance/status invariants, and selected ICF 
 ## Claims discipline
 
 This is a proposed architecture and work programme. It does not claim that AgeWell, CCG, AgeSpace, clinical workflows, medical-device software, robots or longevity interventions are implemented, clinically validated, secure by certification, or ready for deployment. Each capability must be established by pinned source, reproducible tests, independent review and, where applicable, clinical/regulatory evidence.
+
+
+## v0.2 extension: care-task eligibility and evidence quality
+
+AgeWell now has a non-production Python reference contract for task-specific credential eligibility and resident consent:
+
+- [Care eligibility and consent contract v0.1](CARE_ELIGIBILITY_POLICY_V0_1.md)
+- [LACB benchmark specification v0.2](LACB_BENCHMARKS_V0_2.md)
+- [Mycelix care-matching ranking PR #7008](https://github.com/Luminous-Dynamics/mycelix/pull/7008)
+- [Mycelix credential/revocation integration issue #7010](https://github.com/Luminous-Dynamics/mycelix/issues/7010)
+
+Run the reference-policy adversarial tests from the repository root:
+
+~~~sh
+python3 -m unittest scripts.agewell.test_eligibility_reference -v
+~~~
+
+The reference distinguishes allow, deny, indeterminate and not_required. A missing revocation record, stale revocation check or unavailable verification source is not treated as evidence of an active credential. A task that does not require a credential remains subject to consent and all other applicable controls. This package is a test contract only; authoritative identity, revocation, consent, role and task-policy enforcement still require production integration and review.
+
+### Evidence update, 17 December 2026
+
+The older-adult-only socially assistive robot synthesis includes 19 RCTs and 2,121 participants. It reports selected cognitive and psychological benefits but not consistent effects across intrinsic-capacity domains; robot groups also recorded fewer steps. A separate cross-population care-robot review includes older-adult and pediatric trials and reports low/very-low certainty for most outcomes. LACB v0.2 therefore adds an assistance-displacement track and keeps population-specific conclusions separate.
+
+WHO's 2026 African assistive-technology workshop organized its recommendations around the GATE five pillars and highlighted financing, provision, workforce, user empowerment and data-system needs. LACB v0.2 extends the benchmark from product performance to the whole access system.
