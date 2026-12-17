@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Luminous-Dynamics/mycelix-health/blob/main/docs/agewell/schemas/ccg-assertion-v0.1.schema.json",
   "title": "AgeWell CCG Assertion v0.1",
-  "description": "An attributable, time-bounded assertion for a synthetic or authorized AgeWell capability/care record. Not a clinical decision schema.",
+  "description": "An attributable, time-bounded assertion for an AgeWell capability/care record. Not a clinical decision schema.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,8 @@
     "source_ref",
     "event_time",
     "recorded_time",
-    "consent_ref"
+    "consent_ref",
+    "provenance"
   ],
   "properties": {
     "schema_version": {
@@ -218,9 +219,125 @@
           ]
         }
       }
+    },
+    "icf_mapping": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "release",
+        "code",
+        "component"
+      ],
+      "properties": {
+        "system": {
+          "const": "http://id.who.int/icf"
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[bsde][0-9]{3,5}$"
+        },
+        "component": {
+          "enum": [
+            "body_functions",
+            "body_structures",
+            "activities_participation",
+            "environmental_factors"
+          ]
+        },
+        "performance_qualifier": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            8,
+            9
+          ]
+        },
+        "capacity_qualifier": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            8,
+            9
+          ]
+        },
+        "environmental_effect": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "direction",
+            "qualifier"
+          ],
+          "properties": {
+            "direction": {
+              "enum": [
+                "barrier",
+                "facilitator",
+                "not_specified",
+                "not_applicable"
+              ]
+            },
+            "qualifier": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                8,
+                9
+              ]
+            }
+          }
+        },
+        "environment_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 180
+        }
+      }
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result_status": {
+            "const": "valid"
+          }
+        },
+        "required": [
+          "result_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "not": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {
@@ -272,6 +389,206 @@
         "required": [
           "quality_flags"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "retracted"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_status": {
+            "const": "retracted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "self_reported"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_type": {
+            "const": "resident"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "caregiver_reported"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_type": {
+            "const": "caregiver"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "clinician_assessed"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_type": {
+            "const": "clinician"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "device_observed"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_type": {
+            "const": "device"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "environment_surveyed"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_type": {
+            "const": "environment_survey"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_status": {
+            "const": "inferred"
+          }
+        },
+        "required": [
+          "epistemic_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_type": {
+            "const": "model"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "icf_mapping": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "const": "activities_participation"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          }
+        },
+        "required": [
+          "icf_mapping"
+        ]
+      },
+      "then": {
+        "properties": {
+          "icf_mapping": {
+            "anyOf": [
+              {
+                "required": [
+                  "performance_qualifier"
+                ]
+              },
+              {
+                "required": [
+                  "capacity_qualifier"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "icf_mapping": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "const": "environmental_factors"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          }
+        },
+        "required": [
+          "icf_mapping"
+        ]
+      },
+      "then": {
+        "properties": {
+          "icf_mapping": {
+            "required": [
+              "environmental_effect"
+            ]
+          }
+        }
       }
     }
   ]
