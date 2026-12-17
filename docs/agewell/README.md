@@ -30,6 +30,31 @@ This gives AgeWell a better research target: **measure and reduce avoidable capa
 
 For activity/participation codes, keep performance and capacity qualifiers separate. For environmental-factor codes, capture barrier/facilitator direction and qualifier. Pin the WHO ICF release and local operationalization used by each deployment; a code alone is not an assessment instrument.
 
+## Assistive technology is a service system, not a device catalogue
+
+WHO defines assistive technology as assistive products **and their related systems and services**. Its estimates indicate that more than 2.5 billion people need one or more assistive products and that need will exceed 3.5 billion by 2050; the WHO data portal reports that two in three people aged 60+ need at least one assistive product. Access gaps are especially severe in lower-income settings ([WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/assistive-technology), [WHO data portal](https://www.who.int/data/gho/data/themes/assistivetech)).
+
+Therefore, AgeWell should measure the full service lifecycle:
+
+1. Identify a resident-defined functional goal and relevant need.
+2. Assess options with the resident and qualified personnel.
+3. Select, procure, loan or adapt a product.
+4. Fit, configure and train the resident/caregiver.
+5. Maintain, repair and provide continuity during servicing.
+6. Reassess fit, use, abandonment, outcomes and adverse events.
+7. Reuse, refurbish or dispose of the product responsibly.
+
+WHO's assistive-technology agenda emphasizes people, policy, products, provision and personnel. AgeWell should reflect all five; a high-performing device that cannot be fitted, afforded, repaired or supported is not a successful intervention.
+
+Architecture implications:
+- Mycelix Commons should coordinate eligible service offers, inventory/loans, transport and repair using existing care, mutual-aid and resource domains.
+- Mycelix Health remains the authority for protected clinical assessment and related consent.
+- Symtropy can provide device engineering and qualification evidence, but not certify products by itself.
+- Sol-Atlas can map access to fitting, repair and support services without exposing residents' locations.
+- Symthaea may explain options and prepare questions; it must not independently prescribe a product or override professional fitting.
+
+The proposed device/service passport should record product identity/configuration, intended use, qualification status, fit-record reference, responsible provider, maintenance status, repair history, software/firmware version where relevant, recall/out-of-service state and end-of-life status. It must not imply regulatory approval or clinical suitability.
+
 ## Evidence and opportunity
 
 Stats SA's 26 February 2026 Healthy Ageing report records 6.6 million people aged 60+ in 2025 (10.5% of the population), up from 3.6 million in 2002. The report also highlights gender, health-service access, household and economic disparities; AgeWell must be designed for those differences, not only affluent retirement settings ([Stats SA report](https://www.statssa.gov.za/?p=19307)).\n\nThe WHO ICOPE second-edition handbook (2025) provides a practical four-step pathway: basic assessment, in-depth assessment, personalized care planning, and implementation/monitoring. Its domains include cognition, mobility, vitality, vision, hearing, psychological capacity, urinary incontinence, caregiver support and social support. AgeWell should map to this framework rather than invent a proprietary age score.
@@ -167,6 +192,7 @@ The proposal is intentionally distributed across existing public repositories:
 - [Mycelix Health PR #382](https://github.com/Luminous-Dynamics/mycelix-health/pull/382) — architecture, CCG, schema, synthetic fixture and benchmark proposal.
 - [Mycelix Health issue #383](https://github.com/Luminous-Dynamics/mycelix-health/issues/383) — typed CCG/FHIR conformance work after schema review.
 - [Mycelix issue #6986](https://github.com/Luminous-Dynamics/mycelix/issues/6986) — make the care-matching trust factor explicitly advisory or credential-backed; never treat the placeholder 0.5 as verification.
+- [Mycelix issue #6996](https://github.com/Luminous-Dynamics/mycelix/issues/6996) — coordinate the assistive-technology lifecycle (needs, fitting, loans, training, repair, reassessment and reuse).
 - [Symthaea issue #14501](https://github.com/Luminous-Dynamics/symthaea/issues/14501) — bounded, proposal-only CCG reasoning with uncertainty, provenance and hard-negative tests.
 - [Sol-Atlas issue #1018](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/1018) — privacy-preserving AgeSpace accessibility layers and route-data quality.
 - [Symtropy AgeWell pHRI issue #8168](https://github.com/Luminous-Dynamics/symtropy/issues/8168) — adapt existing exoskeleton/pHRI qualification to older-adult assistive task scenarios.
