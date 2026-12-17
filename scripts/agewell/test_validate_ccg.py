@@ -9,6 +9,7 @@ from validate_ccg import validate_document
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "docs/agewell/schemas/ccg-assertion-v0.1.schema.json"
 FIXTURE_PATH = ROOT / "docs/agewell/fixtures/synthetic-environment-gap.json"
+ENV_FIXTURE_PATH = ROOT / "docs/agewell/fixtures/synthetic-environment-barrier.json"
 
 class CCGSchemaTests(unittest.TestCase):
     @classmethod
@@ -17,6 +18,7 @@ class CCGSchemaTests(unittest.TestCase):
         Draft202012Validator.check_schema(cls.schema)
         cls.validator = Draft202012Validator(cls.schema, format_checker=FormatChecker())
         cls.fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        cls.env_fixture = json.loads(ENV_FIXTURE_PATH.read_text(encoding="utf-8"))
 
     def errors(self, document):
         return validate_document(document, self.validator)
@@ -26,6 +28,9 @@ class CCGSchemaTests(unittest.TestCase):
 
     def test_capacity_performance_gap_fixture_is_valid(self):
         self.assertEqual(self.errors(self.fixture), [])
+
+    def test_environment_barrier_fixture_is_valid(self):
+        self.assertEqual(self.errors(self.env_fixture), [])
 
     def test_capacity_and_performance_are_separate_values(self):
         mapping = self.fixture["icf_mapping"]
@@ -65,6 +70,12 @@ class CCGSchemaTests(unittest.TestCase):
         item["quality_flags"] = ["retracted_by_source"]
         self.assertTrue(self.errors(item))
 
+    def test_retracted_result_requires_retracted_epistemic_status(self):
+        item = copy.deepcopy(self.fixture)
+        item["result_status"] = "retracted"
+        item["quality_flags"] = ["retracted_by_source"]
+        self.assertTrue(self.errors(item))
+
     def test_icf_component_must_match_code_prefix(self):
         item = copy.deepcopy(self.fixture)
         item["icf_mapping"]["code"] = "e150"
@@ -78,6 +89,26 @@ class CCGSchemaTests(unittest.TestCase):
             "code": "e150",
             "component": "environmental_factors"
         }
+        self.assertTrue(self.errors(item))
+
+    def test_environment_effect_cannot_be_null(self):
+        item = copy.deepcopy(self.env_fixture)
+        item["icf_mapping"]["environmental_effect"] = None
+        self.assertTrue(self.errors(item))
+
+    def test_not_applicable_environment_qualifier_is_nine(self):
+        item = copy.deepcopy(self.env_fixture)
+        item["icf_mapping"]["environmental_effect"] = {"direction":"not_applicable","qualifier":2}
+        self.assertTrue(self.errors(item))
+
+    def test_barrier_or_facilitator_cannot_use_not_applicable_qualifier(self):
+        item = copy.deepcopy(self.env_fixture)
+        item["icf_mapping"]["environmental_effect"]["qualifier"] = 9
+        self.assertTrue(self.errors(item))
+
+    def test_material_assertion_requires_provenance(self):
+        item = copy.deepcopy(self.fixture)
+        del item["provenance"]
         self.assertTrue(self.errors(item))
 
 if __name__ == "__main__":
