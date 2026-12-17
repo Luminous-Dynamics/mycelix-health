@@ -2,7 +2,6 @@
 import unittest
 
 from scripts.agewell.serviceability_reference import (
-    GENESIS_HASH,
     HoldEvent,
     ServiceabilityLedger,
     TransitionError,
