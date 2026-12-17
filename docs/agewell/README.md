@@ -28,7 +28,7 @@ WHO's ICF guidance describes performance as functioning in the person's current 
 
 This gives AgeWell a better research target: **measure and reduce avoidable capacity–performance gaps**, without assuming every gap is environmental or that the person is at fault. Preserve the measures separately; do not collapse them into a proprietary capability score.
 
-For activity/participation codes, keep performance and capacity qualifiers separate. For environmental-factor codes, capture barrier/facilitator direction and qualifier. Pin the WHO ICF release and local operationalization used by each deployment; a code alone is not an assessment instrument.
+For activity/participation codes, keep performance and capacity qualifiers separate. For environmental-factor codes, capture barrier/facilitator direction and qualifier. Pin WHO ICF release 2026-01 for this schema version. The WHO ICF browser lists 2026-01 as the latest release as of 17 December 2026; future annual updates require explicit version migration and fixture revalidation. A code alone is not an assessment instrument. See the [WHO ICF release browser](https://icd.who.int/browse/releases/icf/en).
 
 ## Assistive technology is a service system, not a device catalogue
 
@@ -53,7 +53,7 @@ Architecture implications:
 - Sol-Atlas can map access to fitting, repair and support services without exposing residents' locations.
 - Symthaea may explain options and prepare questions; it must not independently prescribe a product or override professional fitting.
 
-The proposed device/service passport should record product identity/configuration, intended use, qualification status, fit-record reference, responsible provider, maintenance status, repair history, software/firmware version where relevant, recall/out-of-service state and end-of-life status. It must not imply regulatory approval or clinical suitability.
+The proposed device/service passport should record product identity/configuration, intended use, qualification status, fit-record reference, responsible provider, maintenance status, repair history, software/firmware version where relevant, recall/out-of-service state and end-of-life status. For example, the WHO ICF 2026-01 browser's e1602 code covers products/technology of urban land development and explicitly includes kerb cuts, pathways, signposting and street lighting; this is a better example mapping for an urban kerb-cut barrier than the broad e160 parent. It must not imply regulatory approval or clinical suitability.
 
 ## Evidence and opportunity
 
@@ -221,6 +221,8 @@ These products occupy different categories—consumer companion, room-level safe
 - [WHO ICOPE handbook, second edition (2025)](https://www.who.int/publications/i/item/integrated-care-for-older-people-%28-icope%29-guidance-for-person-centred-assessment-and-pathways-in-primary-care)
 - [WHO Age-Friendly Cities and Communities](https://www.who.int/initiatives/age-friendly-world)
 - [WHO International Classification of Functioning, Disability and Health (ICF)](https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health)
+- [WHO ICF browser — releases, including 2026-01](https://icd.who.int/browse/releases/icf/en)
+- [WHO ICF e1602 — products and technology of urban land development](https://icfeducation.org/wp-content/uploads/2023/09/ICF_English-Red-Book.pdf)
 - [WHO ICF manual — performance, capacity and environmental factors](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf)
 - [HL7 FHIR R4](https://hl7.org/fhir/R4/)
 - [interRAI status and outcome scales](https://interrai.org/applications/status-and-outcome-scales/)
