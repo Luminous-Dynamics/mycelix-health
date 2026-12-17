@@ -99,6 +99,8 @@ For non-mobility goals, define a validated activity-specific measure with the cl
 
 ## 6. ICF capacity–performance and environmental intervention track
 
+All ICF fixture codes in this benchmark are pinned to WHO ICF release **2026-01**. The WHO ICF browser lists 2026-01 as the latest release as of 17 December 2026. A later annual update must trigger explicit code-set review, schema/profile versioning and fixture revalidation; do not silently reinterpret historical records. [WHO ICF release browser](https://icd.who.int/browse/releases/icf/en).
+
 Add a track-specific evaluation for selected resident-valued activities:
 
 1. Establish a standardized capacity assessment where clinically/operationally appropriate.
