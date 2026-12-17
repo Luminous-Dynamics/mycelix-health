@@ -128,7 +128,7 @@ Use FHIR and established clinical terminology where appropriate; retain a Lumino
 - Obtain ethics review, appropriate consent, clinical governance and a registered/qualified delivery partner before enrolling residents in research or care pilots.
 - Complete a POPIA privacy impact assessment and define responsible-party/operator roles, purposes, retention, access, breach handling and cross-border transfer requirements.
 - Verify SAHPRA classification and intended purpose before deploying medical-purpose software or devices.
-- For non-medical personal-care robots, assess the applicable edition and scope of ISO 13482. ISO lists its second edition as under publication as of 17 December 2026; medical robots/devices have different pathways.
+- Classify each physical system by intended purpose and actual use before selecting standards. ISO 13482 Edition 2 is under publication as of 17 December 2026 and covers service robots in personal/professional applications while excluding medical applications. For medical robots intended to physically interact with patients for rehabilitation, assessment, compensation or alleviation of movement functions, IEC 80601-2-78:2019+Amd1:2024 is the published baseline located in this review; Edition 2 (IEC/DIS 80601-2-78) is under development following its 2026 DIS ballot. Electric wheelchairs have a separate ISO 7176 series; ISO 7176-1:2014 was confirmed current in 2026. These references are a starting point, not a complete conformity assessment or a substitute for regulatory classification.
 - Design for intermittent connectivity, power interruptions, local language, accessibility, low digital literacy, repairability and constrained budgets.
 - Offline mode may support low-risk local functions and encrypted queueing. High-risk actions require fresh authority; offline operation must not bypass revocation, identity or device interlocks. Use short-lived cached permissions and fail closed for high-risk acts.
 - Resident-level locations must not appear in public maps. Community outputs require aggregation and disclosure-risk review.
@@ -200,7 +200,10 @@ These products occupy different categories—consumer companion, room-level safe
 - [2026 operationalization of a geriatric ICF brief core set](https://link.springer.com/article/10.1186/s12877-026-08810-y)
 - [2026 socially assistive robot meta-analysis](https://pubmed.ncbi.nlm.nih.gov/42987450/)
 - [2026 care-robot RCT review](https://www.jmir.org/2026/1/e95232/)
-- [ISO 13482 second-edition status](https://committee.iso.org/standard/83498.html)
+- [ISO 13482 second-edition status](https://www.iso.org/standard/83498.html)
+- [IEC 80601-2-78:2019+Amd1:2024 medical-robot baseline](https://webstore.iec.ch/en/publication/93014)
+- [IEC/DIS 80601-2-78 Edition 2 status](https://www.iso.org/standard/90453.html)
+- [ISO 7176-1 wheelchair static-stability testing](https://www.iso.org/standard/56817.html)
 - [Stats SA: Healthy ageing in South Africa, 2002–2024](https://www.statssa.gov.za/?p=19307)
 
 ## Claims discipline
