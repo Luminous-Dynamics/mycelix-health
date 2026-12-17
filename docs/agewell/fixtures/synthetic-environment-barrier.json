@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1.0",
+  "assertion_id": "fixture:agewell:assertion:0003",
+  "subject_ref": "fixture:agewell:person:0012",
+  "concept": "environment.public_route.crossing_accessibility",
+  "value": {
+    "feature": "dropped_curb_absent",
+    "survey_result": "barrier_observed"
+  },
+  "unit": null,
+  "result_status": "valid",
+  "epistemic_status": "environment_surveyed",
+  "source_type": "environment_survey",
+  "source_ref": "fixture:agewell:survey:0003",
+  "instrument": {
+    "name": "synthetic_environment_accessibility_survey",
+    "version": "0.1.0",
+    "item_code": "e160"
+  },
+  "event_time": "2026-12-10T08:00:00Z",
+  "recorded_time": "2026-12-10T08:07:00Z",
+  "valid_until": "2026-12-17T08:00:00Z",
+  "consent_ref": "fixture:agewell:consent:0012",
+  "uncertainty": {
+    "kind": "source",
+    "notes": "Synthetic map/survey fixture; not a real-world route assessment."
+  },
+  "quality_flags": [],
+  "provenance": {
+    "recorded_by": "fixture:accessibility-surveyor",
+    "method": "synthetic_environment_survey",
+    "software_version": "fixture-generator-0.2.0",
+    "fixture_id": "environment-barrier-0001"
+  },
+  "icf_mapping": {
+    "system": "http://id.who.int/icf",
+    "release": "WHO-ICF-release-to-be-pinned",
+    "code": "e160",
+    "component": "environmental_factors",
+    "environmental_effect": {
+      "direction": "barrier",
+      "qualifier": 2
+    },
+    "environment_ref": "fixture:agewell:environment:jozi-neighborhood-01"
+  }
+}
