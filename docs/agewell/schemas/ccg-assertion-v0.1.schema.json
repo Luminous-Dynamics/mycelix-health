@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix-health/blob/main/docs/agewell/schemas/ccg-assertion-v0.1.schema.json",
+  "title": "AgeWell CCG Assertion v0.1",
+  "description": "An attributable, time-bounded assertion for a synthetic or authorized AgeWell capability/care record. Not a clinical decision schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "assertion_id",
+    "subject_ref",
+    "concept",
+    "value",
+    "result_status",
+    "epistemic_status",
+    "source_type",
+    "source_ref",
+    "event_time",
+    "recorded_time",
+    "consent_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "assertion_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "subject_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "concept": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "object",
+        "array",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "result_status": {
+      "enum": [
+        "valid",
+        "missing",
+        "stale",
+        "invalid",
+        "retracted",
+        "unknown"
+      ]
+    },
+    "epistemic_status": {
+      "enum": [
+        "self_reported",
+        "caregiver_reported",
+        "clinician_assessed",
+        "device_observed",
+        "environment_surveyed",
+        "inferred",
+        "proposed",
+        "verified_outcome",
+        "retracted"
+      ]
+    },
+    "source_type": {
+      "enum": [
+        "resident",
+        "caregiver",
+        "clinician",
+        "community_worker",
+        "device",
+        "environment_survey",
+        "model",
+        "external_record"
+      ]
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "instrument": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recorded_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "consent_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "uncertainty": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "measurement",
+            "sampling",
+            "model",
+            "source",
+            "temporal",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "lower_bound": {
+          "type": "number"
+        },
+        "upper_bound": {
+          "type": "number"
+        }
+      }
+    },
+    "missingness_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "quality_flags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_by",
+        "method"
+      ],
+      "properties": {
+        "recorded_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "software_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fixture_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result_status": {
+            "const": "missing"
+          }
+        },
+        "required": [
+          "result_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "null"
+          },
+          "missingness_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "missingness_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result_status": {
+            "enum": [
+              "stale",
+              "invalid",
+              "retracted",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "result_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "quality_flags": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "quality_flags"
+        ]
+      }
+    }
+  ]
+}
