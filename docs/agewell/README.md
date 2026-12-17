@@ -239,6 +239,18 @@ These products occupy different categories—consumer companion, room-level safe
 - [ISO 7176-1 wheelchair static-stability testing](https://www.iso.org/standard/56817.html)
 - [Stats SA: Healthy ageing in South Africa, 2002–2024](https://www.statssa.gov.za/?p=19307)
 
+## Developer quickstart (schema-level validation only)
+
+From the repository root:
+
+```bash
+python -m pip install -r scripts/agewell/requirements.txt
+python scripts/agewell/validate_ccg.py
+python -m unittest scripts.agewell.test_validate_ccg -v
+```
+
+The validator checks JSON shape, provenance/status invariants, and selected ICF schema semantics against synthetic fixtures. It does not verify WHO code membership beyond the schema's structural checks, validate an assessment instrument, establish source authenticity, verify consent in Mycelix, prove FHIR interoperability, or make any clinical decision. Pin the WHO ICF 2026-01 release and consult the live WHO browser before adding or changing codes.
+
 ## Claims discipline
 
 This is a proposed architecture and work programme. It does not claim that AgeWell, CCG, AgeSpace, clinical workflows, medical-device software, robots or longevity interventions are implemented, clinically validated, secure by certification, or ready for deployment. Each capability must be established by pinned source, reproducible tests, independent review and, where applicable, clinical/regulatory evidence.
