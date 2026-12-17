@@ -1,7 +1,7 @@
 """Adversarial tests for the AgeWell serviceability reference contract."""
 import unittest
 
-from serviceability_reference import (
+from scripts.agewell.serviceability_reference import (
     GENESIS_HASH,
     HoldEvent,
     ServiceabilityLedger,
