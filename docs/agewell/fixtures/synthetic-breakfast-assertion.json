@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.1.0",
+  "assertion_id": "fixture:agewell:assertion:0001",
+  "subject_ref": "fixture:agewell:person:0007",
+  "concept": "activity.preparing_breakfast.support_level",
+  "value": {
+    "completion": "completed",
+    "support_level": "verbal_prompt",
+    "resident_reported_difficulty": false
+  },
+  "unit": null,
+  "result_status": "valid",
+  "epistemic_status": "self_reported",
+  "source_type": "resident",
+  "source_ref": "fixture:agewell:resident-report:0001",
+  "event_time": "2026-12-01T09:00:00Z",
+  "recorded_time": "2026-12-01T09:02:00Z",
+  "valid_until": "2026-12-08T09:00:00Z",
+  "consent_ref": "fixture:agewell:consent:0001",
+  "uncertainty": {
+    "kind": "source",
+    "notes": "Synthetic demonstration fixture; self-report only, not clinically assessed."
+  },
+  "quality_flags": [],
+  "provenance": {
+    "recorded_by": "fixture:agewell:resident",
+    "method": "synthetic_self_report",
+    "software_version": "fixture-generator-0.1.0",
+    "fixture_id": "breakfast-task-0001"
+  }
+}
