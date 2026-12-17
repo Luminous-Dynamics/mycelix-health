@@ -3,6 +3,12 @@ import copy
 import json
 import unittest
 from pathlib import Path
+import sys
+
+# Make the sibling validator importable when unittest is invoked from the
+# repository root (python -m unittest discover -s scripts/agewell -v).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from jsonschema import Draft202012Validator, FormatChecker
 from validate_ccg import validate_document
 
