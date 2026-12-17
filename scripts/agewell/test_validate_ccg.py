@@ -1,0 +1,84 @@
+from __future__ import annotations
+import copy
+import json
+import unittest
+from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker
+from validate_ccg import validate_document
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA_PATH = ROOT / "docs/agewell/schemas/ccg-assertion-v0.1.schema.json"
+FIXTURE_PATH = ROOT / "docs/agewell/fixtures/synthetic-environment-gap.json"
+
+class CCGSchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(cls.schema)
+        cls.validator = Draft202012Validator(cls.schema, format_checker=FormatChecker())
+        cls.fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+
+    def errors(self, document):
+        return validate_document(document, self.validator)
+
+    def test_schema_is_valid_draft_2020_12(self):
+        Draft202012Validator.check_schema(self.schema)
+
+    def test_capacity_performance_gap_fixture_is_valid(self):
+        self.assertEqual(self.errors(self.fixture), [])
+
+    def test_capacity_and_performance_are_separate_values(self):
+        mapping = self.fixture["icf_mapping"]
+        self.assertNotEqual(mapping["capacity_qualifier"], mapping["performance_qualifier"])
+        self.assertEqual(mapping["capacity_qualifier"], 0)
+        self.assertEqual(mapping["performance_qualifier"], 2)
+
+    def test_valid_result_cannot_have_null_value(self):
+        item = copy.deepcopy(self.fixture)
+        item["value"] = None
+        self.assertTrue(self.errors(item))
+
+    def test_missing_result_requires_null_value_and_reason(self):
+        item = copy.deepcopy(self.fixture)
+        item["result_status"] = "missing"
+        item["value"] = None
+        self.assertTrue(self.errors(item))
+        item["missingness_reason"] = "resident declined measurement"
+        self.assertEqual(self.errors(item), [])
+
+    def test_stale_result_requires_quality_flag(self):
+        item = copy.deepcopy(self.fixture)
+        item["result_status"] = "stale"
+        self.assertTrue(self.errors(item))
+        item["quality_flags"] = ["expired_validity_window"]
+        self.assertEqual(self.errors(item), [])
+
+    def test_self_report_must_have_resident_source(self):
+        item = copy.deepcopy(self.fixture)
+        item["epistemic_status"] = "self_reported"
+        item["source_type"] = "model"
+        self.assertTrue(self.errors(item))
+
+    def test_retracted_epistemic_status_requires_retracted_result(self):
+        item = copy.deepcopy(self.fixture)
+        item["epistemic_status"] = "retracted"
+        item["quality_flags"] = ["retracted_by_source"]
+        self.assertTrue(self.errors(item))
+
+    def test_icf_component_must_match_code_prefix(self):
+        item = copy.deepcopy(self.fixture)
+        item["icf_mapping"]["code"] = "e150"
+        self.assertTrue(self.errors(item))
+
+    def test_environmental_factor_requires_effect(self):
+        item = copy.deepcopy(self.fixture)
+        item["icf_mapping"] = {
+            "system": "http://id.who.int/icf",
+            "release": "WHO-ICF-release-to-be-pinned",
+            "code": "e150",
+            "component": "environmental_factors"
+        }
+        self.assertTrue(self.errors(item))
+
+if __name__ == "__main__":
+    unittest.main()
