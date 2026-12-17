@@ -10,7 +10,6 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 import hashlib
 import json
-from typing import Iterable
 
 
 GENESIS_HASH = "GENESIS"
