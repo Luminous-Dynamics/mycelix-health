@@ -136,6 +136,18 @@ Work with a registered care provider and independent clinical/research partner. 
 ### Phase 4 — comparative effectiveness
 Only after feasibility and safety gates pass, conduct a suitably powered controlled study with prespecified endpoints, independent evaluation, adverse-event review, subgroup analysis and cost-effectiveness.
 
+## Follow-on execution workstreams
+
+The proposal is intentionally distributed across existing public repositories:
+
+- [Mycelix Health PR #382](https://github.com/Luminous-Dynamics/mycelix-health/pull/382) — architecture, CCG, schema, synthetic fixture and benchmark proposal.
+- [Mycelix issue #6986](https://github.com/Luminous-Dynamics/mycelix/issues/6986) — make the care-matching trust factor explicitly advisory or credential-backed; never treat the placeholder 0.5 as verification.
+- [Symthaea issue #14501](https://github.com/Luminous-Dynamics/symthaea/issues/14501) — bounded, proposal-only CCG reasoning with uncertainty, provenance and hard-negative tests.
+- [Sol-Atlas issue #1018](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/1018) — privacy-preserving AgeSpace accessibility layers and route-data quality.
+- [Symtropy issues #5702, #4754 and #4728](https://github.com/Luminous-Dynamics/symtropy/issues/5702) — reuse existing robot-demo and PHRI qualification work; do not fork a parallel robotics subsystem.
+
+These are tracking artifacts, not completed implementation. Each workstream must pin source and report tests, evidence class, open hazards and validation status separately.
+
 ## Industry comparison
 
 This is a comparison of public product descriptions, not an independent product test.
