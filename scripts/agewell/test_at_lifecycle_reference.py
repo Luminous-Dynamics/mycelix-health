@@ -81,6 +81,7 @@ class LifecycleTransitionTests(unittest.TestCase):
 
     def test_fitting_not_required_requires_reason(self):
         p = ready_to_use()
+        p = apply(p, EventType.USE_STARTED)
         p = apply(p, EventType.MAINTENANCE_DUE)
         p = apply(p, EventType.REPAIR_STARTED, continuity_ref="continuity:loan")
         p = apply(p, EventType.REPAIR_COMPLETED)
@@ -155,7 +156,7 @@ class LifecycleTransitionTests(unittest.TestCase):
         p = apply(p, EventType.REFURBISHMENT_STARTED)
         p = apply(p, EventType.REFURBISHMENT_COMPLETED, product_ref="product:serial:001")
         self.assertEqual(p.stage, Stage.READY_FOR_REUSE)
-        with self.assertRaisesRegex(ValueError, "invalid_stage_transition"):
+        with self.assertRaisesRegex(ValueError, "same_product_reuse_requires_new_allocation_record"):
             apply(p, EventType.PRODUCT_ALLOCATED, product_ref="product:serial:001")
 
     def test_refurbishment_cannot_change_product_identity(self):
