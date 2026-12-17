@@ -170,21 +170,26 @@ This is a comparison of public product descriptions, not an independent product 
 
 | Example | Publicly described strength | AgeWell differentiation to test |
 |---|---|---|
-| [ElliQ](https://elliq.com/) | Companion interaction, wellness prompts, medication reminders, family communication and caregiver app. | Connect goals/care plans to verified functional outcomes, interoperable records, resident-controlled authority and environmental barriers. Do not compete on anthropomorphic companionship alone. |
-| [Nobi](https://www.nobi.life/) | Smart lighting, fall detection/management, room monitoring and care-team alerts. | Complement room-level safety with ICOPE pathways, accessible community context, privacy choices and intervention/outcome tracking. |
-| [SafelyYou](https://www.safely-you.com/) | AI-enabled fall detection/video review, analytics and senior-living workflow integration. Public 2026 announcements show integrations with ECP and PalCare. | Do not claim superior fall detection. Differentiate through camera-minimizing choices, capability model, resident authority, environmental intervention and interoperability. |
-| [Birdie](https://www.birdie.care/) | Home-care record, rostering and AI-assisted assessment/care-plan drafting. | Add a structured capability trajectory, spatial accessibility layer and independently qualified authority/evidence model. Preserve workflow integration rather than adding administrative burden. |
+| [ElliQ](https://elliq.com/) | Direct-to-consumer/partner companion product: conversation, reminders, medication and pain tracking, gentle exercise suggestions, creative activities, video calls and family/care-team connection. | Do not compete on companionship alone. Test whether resident-defined goals, ICF capacity/performance context, opt-in engagement and longitudinal functional outcomes add value beyond a companion experience. [Vendor product description](https://elliq.com/). |
+| [Nobi](https://www.nobi.life/) | Senior-living room system combining lighting, configurable pre-event alerts, fall detection, nurse-call features and resident/night insights; its 2026 documentation describes privacy options and monitoring configuration. | Complement room-level sensing with goal-linked environmental changes, whole-home/community accessibility, data minimization and independently measured functional outcomes. [Vendor fall-management overview](https://www.nobi.life/fall-management), [2026 product documentation](https://docs.nobi.cloud/en-us/discover-insights/fall-prevention-and-preventive-care-features/). |
+| [SafelyYou](https://www.safely-you.com/) | Fall detection and post-event video review; 2026 integrations put alerts and resident data into PalCare (13 Oct 2026) and synchronize resident/level-of-care data from ECP (13 Nov 2026). | Do not claim superior fall detection. Test differentiated value in camera-minimized options, ICF capability trajectories, resident authority, preventive environmental interventions and cross-vendor interoperability. [PalCare integration](https://www.safely-you.com/news/palcare-integration-pr/), [ECP integration](https://www.safely-you.com/news/safelyyou-integrates-with-ecp-to-keep-resident-data-current-behind-ai-fall-detection/). |
+| [Birdie](https://www.birdie.care/) | Home-care operations platform. SmartPlans (launched 9 June 2026) records/transcribes initial assessments and drafts care-plan answers for human review; Birdie also describes analytics, visit history and later AI workflow extensions. | Keep human review, but connect documentation to structured capability trajectories, environmental barriers, care outcomes and transparent authority. Reduce admin burden without creating a competing care-management platform. [SmartPlans launch](https://www.birdie.care/blog/smartplans-announcement), [2026 product review](https://www.birdie.care/blog/birdies-year-in-review-2026). |
 
-Vendor feature descriptions and performance claims are not independent efficacy evidence. Direct comparison requires common protocols, equivalent datasets, independent evaluation and transparent geography/pricing assumptions.
+These products occupy different categories—consumer companion, room-level safety system, fall-detection workflow and home-care operations. There is no honest single leaderboard. Compare each against its strongest relevant task, then test integrated AgeWell against usual care and active comparators. Vendor-reported scale or product descriptions are not independent efficacy evidence. Direct comparison requires common protocols, equivalent datasets, independent evaluation and transparent geography/pricing assumptions.
 
 ## External references
 
 - [WHO ICOPE handbook, second edition (2025)](https://www.who.int/publications/i/item/integrated-care-for-older-people-%28-icope%29-guidance-for-person-centred-assessment-and-pathways-in-primary-care)
 - [WHO Age-Friendly Cities and Communities](https://www.who.int/initiatives/age-friendly-world)
+- [WHO International Classification of Functioning, Disability and Health (ICF)](https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health)
+- [WHO ICF manual — performance, capacity and environmental factors](https://iris.who.int/bitstream/handle/10665/42407/9241545429-eng.pdf)
 - [HL7 FHIR R4](https://hl7.org/fhir/R4/)
 - [interRAI status and outcome scales](https://interrai.org/applications/status-and-outcome-scales/)
 - [Meaningful change in physical performance measures](https://pubmed.ncbi.nlm.nih.gov/16696738/)
 - [2026 smart-home systematic review](https://pubmed.ncbi.nlm.nih.gov/42340095/)
+- [2026 home-hazard assessment/modification meta-analysis](https://pubmed.ncbi.nlm.nih.gov/41874897/)
+- [2026 scoping review of rehabilitation-oriented robots for older adults](https://pubmed.ncbi.nlm.nih.gov/42643471/)
+- [2026 operationalization of a geriatric ICF brief core set](https://link.springer.com/article/10.1186/s12877-026-08810-y)
 - [2026 socially assistive robot meta-analysis](https://pubmed.ncbi.nlm.nih.gov/42987450/)
 - [2026 care-robot RCT review](https://www.jmir.org/2026/1/e95232/)
 - [ISO 13482 second-edition status](https://committee.iso.org/standard/83498.html)
