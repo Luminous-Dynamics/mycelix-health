@@ -237,8 +237,7 @@
           "const": "http://id.who.int/icf"
         },
         "release": {
-          "type": "string",
-          "minLength": 1
+          "const": "2026-01"
         },
         "code": {
           "type": "string",
@@ -747,8 +746,7 @@
                       1,
                       2,
                       3,
-                      4,
-                      8
+                      4
                     ]
                   }
                 }
