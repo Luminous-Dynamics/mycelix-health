@@ -275,10 +275,7 @@
           ]
         },
         "environmental_effect": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": "object",
           "additionalProperties": false,
           "required": [
             "direction",
@@ -405,6 +402,25 @@
       "then": {
         "properties": {
           "result_status": {
+            "const": "retracted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result_status": {
+            "const": "retracted"
+          }
+        },
+        "required": [
+          "result_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "epistemic_status": {
             "const": "retracted"
           }
         }
@@ -587,6 +603,157 @@
             "required": [
               "environmental_effect"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "icf_mapping": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "const": "environmental_factors"
+              },
+              "environmental_effect": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "const": "not_applicable"
+                  }
+                },
+                "required": [
+                  "direction"
+                ]
+              }
+            },
+            "required": [
+              "component",
+              "environmental_effect"
+            ]
+          }
+        },
+        "required": [
+          "icf_mapping"
+        ]
+      },
+      "then": {
+        "properties": {
+          "icf_mapping": {
+            "properties": {
+              "environmental_effect": {
+                "properties": {
+                  "qualifier": {
+                    "const": 9
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "icf_mapping": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "const": "environmental_factors"
+              },
+              "environmental_effect": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "const": "not_specified"
+                  }
+                },
+                "required": [
+                  "direction"
+                ]
+              }
+            },
+            "required": [
+              "component",
+              "environmental_effect"
+            ]
+          }
+        },
+        "required": [
+          "icf_mapping"
+        ]
+      },
+      "then": {
+        "properties": {
+          "icf_mapping": {
+            "properties": {
+              "environmental_effect": {
+                "properties": {
+                  "qualifier": {
+                    "const": 8
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "icf_mapping": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "const": "environmental_factors"
+              },
+              "environmental_effect": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "enum": [
+                      "barrier",
+                      "facilitator"
+                    ]
+                  }
+                },
+                "required": [
+                  "direction"
+                ]
+              }
+            },
+            "required": [
+              "component",
+              "environmental_effect"
+            ]
+          }
+        },
+        "required": [
+          "icf_mapping"
+        ]
+      },
+      "then": {
+        "properties": {
+          "icf_mapping": {
+            "properties": {
+              "environmental_effect": {
+                "properties": {
+                  "qualifier": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4,
+                      8
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       }
