@@ -36,7 +36,7 @@
   },
   "icf_mapping": {
     "system": "http://id.who.int/icf",
-    "release": "WHO-ICF-release-to-be-pinned",
+    "release": "2026-01",
     "code": "d450",
     "component": "activities_participation",
     "performance_qualifier": 2,
