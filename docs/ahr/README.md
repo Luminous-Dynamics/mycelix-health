@@ -41,4 +41,4 @@ AHR is a research/evidence layer that should integrate with—not duplicate—My
 - Matched comparator benchmark protocol.
 - Explicit research gates and limitations.
 
-See the [research and validation plan](RESEARCH_AND_VALIDATION_PLAN_V0_1.md), [measurement qualification plan](MEASUREMENT_QUALIFICATION_V0_1.md), [experiment protocol](EXPERIMENT_AND_COMPARATOR_PROTOCOL_V0_1.md), [industry benchmark protocol](INDUSTRY_BENCHMARK_PROTOCOL_V0_1.md), and [benchmark gate register](BENCHMARK_GATES_V0_1.csv).
+See the [adaptive and anytime-valid inference note](ADAPTIVE_AND_ANYTIME_INFERENCE_NOTE_V0_1.md), the [research and validation plan](RESEARCH_AND_VALIDATION_PLAN_V0_1.md), [measurement qualification plan](MEASUREMENT_QUALIFICATION_V0_1.md), [experiment protocol](EXPERIMENT_AND_COMPARATOR_PROTOCOL_V0_1.md), [industry benchmark protocol](INDUSTRY_BENCHMARK_PROTOCOL_V0_1.md), and [benchmark gate register](BENCHMARK_GATES_V0_1.csv).
