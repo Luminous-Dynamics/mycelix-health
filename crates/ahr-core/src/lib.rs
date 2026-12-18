@@ -8,6 +8,9 @@
 
 use std::collections::HashSet;
 
+/// Consent status supplied by a trusted Mycelix Health consent adapter.
+/// This enum is not proof that consent was issued, remains current or covers
+/// this processing purpose; the adapter must verify those facts upstream.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConsentState {
     Granted,
@@ -16,6 +19,8 @@ pub enum ConsentState {
     Unknown,
 }
 
+/// Protocol status supplied by the research-protocol verification boundary.
+/// This enum does not verify that the frozen protocol bytes were followed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProtocolState {
     Frozen,
@@ -23,6 +28,8 @@ pub enum ProtocolState {
     Unverified,
 }
 
+/// Inference qualification supplied by a separately audited analysis receipt.
+/// This enum does not run SBC, convergence diagnostics or model criticism.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InferenceState {
     Qualified,
@@ -95,6 +102,10 @@ pub struct EvidenceBindings {
     pub consent_receipt_sha256: String,
 }
 
+/// Deterministic gate input. All status fields and outcomes are caller-provided
+/// assertions; a trusted ingestion layer must verify consent authority, protocol
+/// identity, raw measurement receipts and inference qualification before calling
+/// this function. This crate does not authenticate or independently verify them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Assessment {
     pub consent: ConsentState,
@@ -227,8 +238,9 @@ fn validate_input(assessment: &Assessment) -> Result<(), ReasonCode> {
 }
 
 /// Qualify whether a research assessment is complete enough for independent
-/// human review. This function never approves, prescribes, or executes an
-/// intervention.
+/// human review. It assumes all input attestations were independently verified
+/// by the appropriate upstream authority. It does not authenticate those inputs,
+/// approve, prescribe, or execute an intervention.
 pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationResult {
     if let Err(reason) = validate_input(assessment) {
         return QualificationResult::new(Disposition::InvalidInput, reason);
