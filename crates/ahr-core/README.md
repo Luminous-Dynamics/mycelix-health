@@ -26,3 +26,9 @@ cargo clippy -p ahr-core --all-targets --target "$(rustc -vV | awk '/^host:/{pri
 - SHA-256 strings identify the protocol, inference receipt, measurement receipt and consent receipt. This crate checks digest syntax only; a trusted ingestion layer must hash the actual bytes and verify source/consent authority. Digests do not establish authorship or scientific truth.
 
 A `ReadyForIndependentReview` result is not treatment approval or clinical authorization.
+
+## Trust boundary
+
+This is a pure deterministic gate over caller-provided assessment fields. It does **not** authenticate the caller, verify the raw bytes behind a digest, prove that a protocol was followed, independently verify consent scope/currentness, or run posterior qualification. A trusted upstream adapter must obtain those facts from Mycelix Health / the appropriate research authority, verify them, and bind them to the assessment before calling this crate.
+
+The enum values `Granted`, `Frozen` and `Qualified` are verified-state declarations from that upstream boundary—not self-authenticating credentials. Never expose this crate directly as an API that accepts participant- or provider-supplied status fields.
