@@ -37,6 +37,8 @@ pub enum InstrumentState {
     Unqualified,
 }
 
+/// An outcome interval after direction is oriented by the frozen protocol:
+/// positive means benefit for a benefit endpoint and more harm for a harm guardrail.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Interval {
     pub estimate: f64,
