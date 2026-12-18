@@ -205,10 +205,11 @@ fn validate_input(assessment: &Assessment) -> Result<(), ReasonCode> {
             }
         }
 
-        if let Outcome::Observed(interval) = endpoint.outcome {
-            if !interval_is_valid(interval) {
+        match endpoint.outcome {
+            Outcome::Observed(interval) if !interval_is_valid(interval) => {
                 return Err(ReasonCode::InvalidInterval);
             }
+            _ => {}
         }
     }
 
@@ -230,17 +231,23 @@ pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationR
         return QualificationResult::new(Disposition::InvalidInput, reason);
     }
 
-    match assessment.consent {
-        ConsentState::Refused => {
-            return QualificationResult::new(Disposition::Blocked, ReasonCode::ConsentRefused);
-        }
-        ConsentState::Withdrawn => {
-            return QualificationResult::new(Disposition::Blocked, ReasonCode::ConsentWithdrawn);
-        }
-        ConsentState::Unknown => {
-            return QualificationResult::new(Disposition::Abstain, ReasonCode::ConsentUnknown);
-        }
-        ConsentState::Granted => {}
+    let consent_result = match assessment.consent {
+        ConsentState::Refused => Some(QualificationResult::new(
+            Disposition::Blocked,
+            ReasonCode::ConsentRefused,
+        )),
+        ConsentState::Withdrawn => Some(QualificationResult::new(
+            Disposition::Blocked,
+            ReasonCode::ConsentWithdrawn,
+        )),
+        ConsentState::Unknown => Some(QualificationResult::new(
+            Disposition::Abstain,
+            ReasonCode::ConsentUnknown,
+        )),
+        ConsentState::Granted => None,
+    };
+    if let Some(result) = consent_result {
+        return result;
     }
 
     if assessment.protocol != ProtocolState::Frozen {
@@ -259,69 +266,80 @@ pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationR
                 ReasonCode::InstrumentNotQualified,
             );
         }
-        if let Outcome::Missing(_) = endpoint.outcome {
-            return QualificationResult::new(
-                Disposition::Abstain,
-                ReasonCode::RequiredOutcomeMissing,
-            );
+        match endpoint.outcome {
+            Outcome::Missing(_) => {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::RequiredOutcomeMissing,
+                );
+            }
+            Outcome::Observed(_) => {}
         }
     }
 
     // A directly observed, qualified harm breach is non-compensatory:
     // a strong benefit cannot override it.
     for endpoint in &assessment.endpoints {
-        if let EndpointRule::HarmGuardrail {
-            maximum_acceptable_effect,
-        } = endpoint.rule
-        {
-            if let Outcome::Observed(interval) = endpoint.outcome {
-                if interval.lower > maximum_acceptable_effect {
-                    return QualificationResult::new(
-                        Disposition::Blocked,
-                        ReasonCode::HarmGuardrailBreached,
-                    );
-                }
+        match (endpoint.rule, endpoint.outcome) {
+            (
+                EndpointRule::HarmGuardrail {
+                    maximum_acceptable_effect,
+                },
+                Outcome::Observed(interval),
+            ) if interval.lower > maximum_acceptable_effect => {
+                return QualificationResult::new(
+                    Disposition::Blocked,
+                    ReasonCode::HarmGuardrailBreached,
+                );
             }
+            _ => {}
         }
     }
 
     for endpoint in &assessment.endpoints {
-        if let EndpointRule::HarmGuardrail {
-            maximum_acceptable_effect,
-        } = endpoint.rule
-        {
-            if let Outcome::Observed(interval) = endpoint.outcome {
-                if interval.upper > maximum_acceptable_effect {
-                    return QualificationResult::new(
-                        Disposition::Abstain,
-                        ReasonCode::HarmGuardrailUncertain,
-                    );
-                }
+        match (endpoint.rule, endpoint.outcome) {
+            (
+                EndpointRule::HarmGuardrail {
+                    maximum_acceptable_effect,
+                },
+                Outcome::Observed(interval),
+            ) if interval.upper > maximum_acceptable_effect => {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::HarmGuardrailUncertain,
+                );
             }
+            _ => {}
         }
     }
 
     // Every prespecified benefit endpoint must clear its own meaningful-effect
     // threshold. Endpoints are never collapsed into a composite person score.
     for endpoint in &assessment.endpoints {
-        if let EndpointRule::Benefit {
-            minimum_meaningful_effect,
-        } = endpoint.rule
-        {
-            if let Outcome::Observed(interval) = endpoint.outcome {
-                if interval.upper < minimum_meaningful_effect {
-                    return QualificationResult::new(
-                        Disposition::NotQualified,
-                        ReasonCode::MinimumBenefitNotDemonstrated,
-                    );
-                }
-                if interval.lower < minimum_meaningful_effect {
-                    return QualificationResult::new(
-                        Disposition::Abstain,
-                        ReasonCode::BenefitUncertain,
-                    );
-                }
+        match (endpoint.rule, endpoint.outcome) {
+            (
+                EndpointRule::Benefit {
+                    minimum_meaningful_effect,
+                },
+                Outcome::Observed(interval),
+            ) if interval.upper < minimum_meaningful_effect => {
+                return QualificationResult::new(
+                    Disposition::NotQualified,
+                    ReasonCode::MinimumBenefitNotDemonstrated,
+                );
             }
+            (
+                EndpointRule::Benefit {
+                    minimum_meaningful_effect,
+                },
+                Outcome::Observed(interval),
+            ) if interval.lower < minimum_meaningful_effect => {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::BenefitUncertain,
+                );
+            }
+            _ => {}
         }
     }
 
