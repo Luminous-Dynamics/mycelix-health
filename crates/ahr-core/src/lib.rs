@@ -62,6 +62,9 @@ pub enum Outcome {
     Missing(MissingReason),
 }
 
+/// Gate-relevant endpoints only: Benefit is a preregistered primary/co-primary
+/// outcome; secondary/exploratory outcomes remain in the study record but do
+/// not silently become qualification gates or a composite score.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EndpointRule {
     Benefit {
@@ -627,6 +630,48 @@ mod tests {
         assert_eq!(
             qualify_for_independent_review(&assessment).disposition,
             Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn unverified_protocol_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.protocol = ProtocolState::Unverified;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn unknown_inference_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.inference = InferenceState::Unknown;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn infinite_threshold_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].rule = EndpointRule::Benefit {
+            minimum_meaningful_effect: f64::INFINITY,
+        };
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn estimate_outside_interval_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(0.4, 0.1, 0.3);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
         );
     }
 
