@@ -17,7 +17,7 @@ cargo clippy -p ahr-core --all-targets --target "$(rustc -vV | awk '/^host:/{pri
 ## Semantics
 
 - Benefit and harm endpoints remain separate.
-- Every assessment requires at least one benefit endpoint and one harm guardrail.
+- Every assessment requires at least one preregistered primary/co-primary benefit endpoint and one harm guardrail. Secondary/exploratory outcomes remain in the study record but are not passed as additional qualification gates.
 - Consent refusal/withdrawal blocks; unknown consent abstains.
 - A non-frozen protocol, unqualified inference, exploratory instrument, or missing endpoint abstains.
 - A qualified harm interval fully beyond its predeclared ceiling blocks, regardless of benefit.
