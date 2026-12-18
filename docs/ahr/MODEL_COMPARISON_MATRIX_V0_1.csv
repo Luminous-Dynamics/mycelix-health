@@ -1,0 +1,10 @@
+comparison_id,method,design_target,dependence_assumption,primary_output,permitted_interpretation,known_failure_or_limit
+CMP-01,Naive paired t-test on CV fold scores,repeated/overlapping CV,independent folds (usually false),p-value and interval,negative control only,fold dependence inflates false positives
+CMP-02,Corrected resampled t-test,repeated random train/test splits,approximate correction,corrected test and interval,method-specific inferential claim,approximation and split dependence assumptions
+CMP-03,Nadeau-Bengio corrected resampled test,repeated random train/test splits,approximate variance correction,corrected test and interval,method-specific inferential claim,approximate dependence correction
+CMP-04,Dietterich 5x2cv test,5x2 cross-validation design,specific 5x2cv structure,test statistic and p-value,only for matching design,limited repetitions and design-specific behavior
+CMP-05,Bayesian correlated t-test,repeated CV score differences,correlated normal model and prior,posterior probabilities/intervals,conditional on model/prior assumptions,prior sensitivity and model assumptions
+CMP-06,SHARP,split-half repeated cross-validation,design estimates split-half variance and repetition correlation,inferential test and interval,only after faithful reproduction and assumption review,preprint/source version and design assumptions must be checked
+CMP-07,Paired untouched-holdout bootstrap,locked independent evaluation units,independent resampling units or declared clusters,paired descriptive interval,descriptive holdout uncertainty,not a hypothesis test; depends on true resampling unit
+CMP-08,Cluster bootstrap,clustered participants/sites,independent clusters,cluster-level interval,descriptive or inferential only as prespecified,requires enough independent clusters
+CMP-09,Randomization inference,N-of-1 or randomized intervention design,known allocation mechanism,randomization-based effect inference,causal effect under design/estimand assumptions,not a predictive model comparison test
