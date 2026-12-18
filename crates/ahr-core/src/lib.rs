@@ -55,7 +55,7 @@ pub struct Interval {
     pub upper: f64,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MissingReason {
     NotCollected,
     ParticipantDeclined,
@@ -358,7 +358,7 @@ mod tests {
     use super::*;
 
     fn digest(character: char) -> String {
-        std::iter::repeat(character).take(64).collect()
+        std::iter::repeat_n(character, 64).collect()
     }
 
     fn observed(estimate: f64, lower: f64, upper: f64) -> Outcome {
