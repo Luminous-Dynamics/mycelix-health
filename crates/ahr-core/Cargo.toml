@@ -1,0 +1,11 @@
+[package]
+name = "ahr-core"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "Dependency-free evidence qualification primitives for AHR research"
+
+[dependencies]
+
+[lints]
+workspace = true
