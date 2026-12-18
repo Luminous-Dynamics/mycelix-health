@@ -37,17 +37,6 @@ pub enum InstrumentState {
     Unqualified,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum EndpointOutcome {
-    // The interval is oriented before it reaches this gate:
-    // positive values always mean more of the endpoint's named direction.
-    // For benefit endpoints, positive means benefit.
-    // For harm guardrails, positive means more harm.
-    //
-    // Keeping direction explicit prevents a larger raw score from being
-    // interpreted as beneficial for every instrument.
-}
-
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Interval {
     pub estimate: f64,
@@ -91,8 +80,10 @@ pub struct Endpoint {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EvidenceBindings {
-    // SHA-256 content digests bind the assessment to the exact artifacts
-    // being evaluated. They do not authenticate authorship or truth.
+    // SHA-256 strings identify the protocol, inference, measurement and
+    // consent artifacts referenced by the assessment. This crate checks only
+    // digest syntax; a trusted ingestion layer must hash the actual bytes and
+    // verify source authority. A digest does not prove authorship or truth.
     pub protocol_sha256: String,
     pub inference_receipt_sha256: String,
     pub measurement_receipt_sha256: String,
