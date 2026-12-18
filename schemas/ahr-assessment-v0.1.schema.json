@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.health/schemas/ahr-assessment-v0.1.schema.json",
+  "title": "AHR Evidence Qualification Assessment v0.1",
+  "description": "Research-only assessment input. A qualification result is not clinical authorization or a treatment recommendation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["consent", "protocol", "inference", "bindings", "endpoints"],
+  "properties": {
+    "consent": {
+      "type": "string",
+      "enum": ["granted", "refused", "withdrawn", "unknown"]
+    },
+    "protocol": {
+      "type": "string",
+      "enum": ["frozen", "modified", "unverified"]
+    },
+    "inference": {
+      "type": "string",
+      "enum": ["qualified", "unqualified", "unknown"]
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol_sha256", "inference_receipt_sha256", "measurement_receipt_sha256", "consent_receipt_sha256"],
+      "properties": {
+        "protocol_sha256": {"$ref": "#/$defs/sha256"},
+        "inference_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "measurement_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "consent_receipt_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/endpoint"}
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimate", "lower", "upper"],
+      "properties": {
+        "estimate": {"type": "number"},
+        "lower": {"type": "number"},
+        "upper": {"type": "number"}
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "instrument", "rule", "outcome"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "instrument": {
+          "type": "string",
+          "enum": ["validated", "exploratory", "unqualified"]
+        },
+        "rule": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "minimum_meaningful_effect"],
+              "properties": {
+                "type": {"const": "benefit"},
+                "minimum_meaningful_effect": {"type": "number"}
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "maximum_acceptable_effect"],
+              "properties": {
+                "type": {"const": "harm_guardrail"},
+                "maximum_acceptable_effect": {"type": "number"}
+              }
+            }
+          ]
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "interval"],
+              "properties": {
+                "type": {"const": "observed"},
+                "interval": {"$ref": "#/$defs/interval"}
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "reason"],
+              "properties": {
+                "type": {"const": "missing"},
+                "reason": {
+                  "type": "string",
+                  "enum": ["not_collected", "participant_declined", "device_failure", "invalidated", "lost_to_follow_up", "other"]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
