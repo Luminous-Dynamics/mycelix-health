@@ -36,6 +36,9 @@ Source snapshot: 18 December 2026. Product documentation is time-sensitive and m
 
 ## Current consumer platform feature documentation
 
+9. WHOOP (15 December 2026). **Behavior Insights: How your habits relate to Recovery.** https://www.whoop.com/us/en/thelocker/a-new-way-to-see-insights-on-which-behaviors-affect-your-recovery/  
+    Relevance: the product compares logged behaviors with Recovery and explicitly describes the output as associations, not causes.
+
 9. Oura. **Readiness Score / Readiness Contributors**, documentation updated December 2026. https://support.ouraring.com/hc/en-us/articles/360025589793-Readiness-Score and https://ouraringhelp.zendesk.com/hc/en-us/articles/360057791533-Readiness-Contributors  
    Relevance: published readiness contributor families and personal-baseline comparison. Feature scope may change.
 
