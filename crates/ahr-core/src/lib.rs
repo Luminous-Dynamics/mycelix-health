@@ -257,6 +257,23 @@ pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationR
         return QualificationResult::new(Disposition::Abstain, ReasonCode::InferenceNotQualified);
     }
 
+    // Every required endpoint must be observed with a validated instrument.
+    // Missingness is not evidence of benefit or safety.
+    for endpoint in &assessment.endpoints {
+        if endpoint.instrument != InstrumentState::Validated {
+            return QualificationResult::new(
+                Disposition::Abstain,
+                ReasonCode::InstrumentNotQualified,
+            );
+        }
+        if let Outcome::Missing(_) = endpoint.outcome {
+            return QualificationResult::new(
+                Disposition::Abstain,
+                ReasonCode::RequiredOutcomeMissing,
+            );
+        }
+    }
+
     // A directly observed, qualified harm breach is non-compensatory:
     // a strong benefit cannot override it.
     for endpoint in &assessment.endpoints {
@@ -264,33 +281,13 @@ pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationR
             maximum_acceptable_effect,
         } = endpoint.rule
         {
-            if endpoint.instrument == InstrumentState::Validated {
-                if let Outcome::Observed(interval) = endpoint.outcome {
-                    if interval.lower > maximum_acceptable_effect {
-                        return QualificationResult::new(
-                            Disposition::Blocked,
-                            ReasonCode::HarmGuardrailBreached,
-                        );
-                    }
+            if let Outcome::Observed(interval) = endpoint.outcome {
+                if interval.lower > maximum_acceptable_effect {
+                    return QualificationResult::new(
+                        Disposition::Blocked,
+                        ReasonCode::HarmGuardrailBreached,
+                    );
                 }
-            }
-        }
-    }
-
-    // No missing or exploratory harm endpoint can be treated as evidence of safety.
-    for endpoint in &assessment.endpoints {
-        if let EndpointRule::HarmGuardrail { .. } = endpoint.rule {
-            if endpoint.instrument != InstrumentState::Validated {
-                return QualificationResult::new(
-                    Disposition::Abstain,
-                    ReasonCode::InstrumentNotQualified,
-                );
-            }
-            if let Outcome::Missing(_) = endpoint.outcome {
-                return QualificationResult::new(
-                    Disposition::Abstain,
-                    ReasonCode::RequiredOutcomeMissing,
-                );
             }
         }
     }
@@ -318,18 +315,6 @@ pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationR
             minimum_meaningful_effect,
         } = endpoint.rule
         {
-            if endpoint.instrument != InstrumentState::Validated {
-                return QualificationResult::new(
-                    Disposition::Abstain,
-                    ReasonCode::InstrumentNotQualified,
-                );
-            }
-            if let Outcome::Missing(_) = endpoint.outcome {
-                return QualificationResult::new(
-                    Disposition::Abstain,
-                    ReasonCode::RequiredOutcomeMissing,
-                );
-            }
             if let Outcome::Observed(interval) = endpoint.outcome {
                 if interval.upper < minimum_meaningful_effect {
                     return QualificationResult::new(
@@ -600,6 +585,37 @@ mod tests {
         assert_eq!(
             qualify_for_independent_review(&assessment).disposition,
             Disposition::Blocked
+        );
+    }
+
+    #[test]
+    fn missing_benefit_endpoint_abstains_before_classifying_other_benefit() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints.insert(
+            1,
+            Endpoint {
+                id: "working_memory".to_string(),
+                instrument: InstrumentState::Validated,
+                rule: EndpointRule::Benefit {
+                    minimum_meaningful_effect: 0.20,
+                },
+                outcome: Outcome::Missing(MissingReason::ParticipantDeclined),
+            },
+        );
+        assessment.endpoints[0].outcome = observed(0.0, -0.1, 0.1);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn unqualified_harm_instrument_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[1].instrument = InstrumentState::Unqualified;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
         );
     }
 
