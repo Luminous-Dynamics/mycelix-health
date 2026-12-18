@@ -1,0 +1,615 @@
+// Copyright (C) 2026 Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// AHR Core is a research-evidence gate. It is not a clinical decision system,
+// treatment recommendation engine, safety certification, or intervention actuator.
+
+#![forbid(unsafe_code)]
+
+use std::collections::HashSet;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConsentState {
+    Granted,
+    Refused,
+    Withdrawn,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProtocolState {
+    Frozen,
+    Modified,
+    Unverified,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InferenceState {
+    Qualified,
+    Unqualified,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InstrumentState {
+    Validated,
+    Exploratory,
+    Unqualified,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EndpointOutcome {
+    // The interval is oriented before it reaches this gate:
+    // positive values always mean more of the endpoint's named direction.
+    // For benefit endpoints, positive means benefit.
+    // For harm guardrails, positive means more harm.
+    //
+    // Keeping direction explicit prevents a larger raw score from being
+    // interpreted as beneficial for every instrument.
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Interval {
+    pub estimate: f64,
+    pub lower: f64,
+    pub upper: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MissingReason {
+    NotCollected,
+    ParticipantDeclined,
+    DeviceFailure,
+    Invalidated,
+    LostToFollowUp,
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Outcome {
+    Observed(Interval),
+    Missing(MissingReason),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum EndpointRule {
+    Benefit {
+        minimum_meaningful_effect: f64,
+    },
+    HarmGuardrail {
+        maximum_acceptable_effect: f64,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Endpoint {
+    pub id: String,
+    pub instrument: InstrumentState,
+    pub rule: EndpointRule,
+    pub outcome: Outcome,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EvidenceBindings {
+    // SHA-256 content digests bind the assessment to the exact artifacts
+    // being evaluated. They do not authenticate authorship or truth.
+    pub protocol_sha256: String,
+    pub inference_receipt_sha256: String,
+    pub measurement_receipt_sha256: String,
+    pub consent_receipt_sha256: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Assessment {
+    pub consent: ConsentState,
+    pub protocol: ProtocolState,
+    pub inference: InferenceState,
+    pub bindings: EvidenceBindings,
+    pub endpoints: Vec<Endpoint>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Disposition {
+    ReadyForIndependentReview,
+    NotQualified,
+    Blocked,
+    Abstain,
+    InvalidInput,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReasonCode {
+    InvalidEvidenceDigest,
+    NoEndpoints,
+    EmptyEndpointId,
+    DuplicateEndpointId,
+    MissingBenefitEndpoint,
+    MissingHarmGuardrail,
+    InvalidThreshold,
+    InvalidInterval,
+    ConsentRefused,
+    ConsentWithdrawn,
+    ConsentUnknown,
+    ProtocolNotFrozen,
+    InferenceNotQualified,
+    InstrumentNotQualified,
+    RequiredOutcomeMissing,
+    HarmGuardrailBreached,
+    HarmGuardrailUncertain,
+    MinimumBenefitNotDemonstrated,
+    BenefitUncertain,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QualificationResult {
+    pub disposition: Disposition,
+    pub reasons: Vec<ReasonCode>,
+}
+
+impl QualificationResult {
+    fn new(disposition: Disposition, reason: ReasonCode) -> Self {
+        Self {
+            disposition,
+            reasons: vec![reason],
+        }
+    }
+}
+
+fn is_sha256(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn interval_is_valid(interval: Interval) -> bool {
+    interval.estimate.is_finite()
+        && interval.lower.is_finite()
+        && interval.upper.is_finite()
+        && interval.lower <= interval.estimate
+        && interval.estimate <= interval.upper
+}
+
+fn validate_input(assessment: &Assessment) -> Result<(), ReasonCode> {
+    let bindings = &assessment.bindings;
+    if !is_sha256(&bindings.protocol_sha256)
+        || !is_sha256(&bindings.inference_receipt_sha256)
+        || !is_sha256(&bindings.measurement_receipt_sha256)
+        || !is_sha256(&bindings.consent_receipt_sha256)
+    {
+        return Err(ReasonCode::InvalidEvidenceDigest);
+    }
+
+    if assessment.endpoints.is_empty() {
+        return Err(ReasonCode::NoEndpoints);
+    }
+
+    let mut ids = HashSet::with_capacity(assessment.endpoints.len());
+    let mut has_benefit = false;
+    let mut has_harm_guardrail = false;
+
+    for endpoint in &assessment.endpoints {
+        if endpoint.id.trim().is_empty() {
+            return Err(ReasonCode::EmptyEndpointId);
+        }
+        if !ids.insert(endpoint.id.as_str()) {
+            return Err(ReasonCode::DuplicateEndpointId);
+        }
+
+        match endpoint.rule {
+            EndpointRule::Benefit {
+                minimum_meaningful_effect,
+            } => {
+                has_benefit = true;
+                if !minimum_meaningful_effect.is_finite() {
+                    return Err(ReasonCode::InvalidThreshold);
+                }
+            }
+            EndpointRule::HarmGuardrail {
+                maximum_acceptable_effect,
+            } => {
+                has_harm_guardrail = true;
+                if !maximum_acceptable_effect.is_finite() {
+                    return Err(ReasonCode::InvalidThreshold);
+                }
+            }
+        }
+
+        if let Outcome::Observed(interval) = endpoint.outcome {
+            if !interval_is_valid(interval) {
+                return Err(ReasonCode::InvalidInterval);
+            }
+        }
+    }
+
+    if !has_benefit {
+        return Err(ReasonCode::MissingBenefitEndpoint);
+    }
+    if !has_harm_guardrail {
+        return Err(ReasonCode::MissingHarmGuardrail);
+    }
+
+    Ok(())
+}
+
+/// Qualify whether a research assessment is complete enough for independent
+/// human review. This function never approves, prescribes, or executes an
+/// intervention.
+pub fn qualify_for_independent_review(assessment: &Assessment) -> QualificationResult {
+    if let Err(reason) = validate_input(assessment) {
+        return QualificationResult::new(Disposition::InvalidInput, reason);
+    }
+
+    match assessment.consent {
+        ConsentState::Refused => {
+            return QualificationResult::new(Disposition::Blocked, ReasonCode::ConsentRefused);
+        }
+        ConsentState::Withdrawn => {
+            return QualificationResult::new(Disposition::Blocked, ReasonCode::ConsentWithdrawn);
+        }
+        ConsentState::Unknown => {
+            return QualificationResult::new(Disposition::Abstain, ReasonCode::ConsentUnknown);
+        }
+        ConsentState::Granted => {}
+    }
+
+    if assessment.protocol != ProtocolState::Frozen {
+        return QualificationResult::new(Disposition::Abstain, ReasonCode::ProtocolNotFrozen);
+    }
+    if assessment.inference != InferenceState::Qualified {
+        return QualificationResult::new(Disposition::Abstain, ReasonCode::InferenceNotQualified);
+    }
+
+    // A directly observed, qualified harm breach is non-compensatory:
+    // a strong benefit cannot override it.
+    for endpoint in &assessment.endpoints {
+        if let EndpointRule::HarmGuardrail {
+            maximum_acceptable_effect,
+        } = endpoint.rule
+        {
+            if endpoint.instrument == InstrumentState::Validated {
+                if let Outcome::Observed(interval) = endpoint.outcome {
+                    if interval.lower > maximum_acceptable_effect {
+                        return QualificationResult::new(
+                            Disposition::Blocked,
+                            ReasonCode::HarmGuardrailBreached,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // No missing or exploratory harm endpoint can be treated as evidence of safety.
+    for endpoint in &assessment.endpoints {
+        if let EndpointRule::HarmGuardrail { .. } = endpoint.rule {
+            if endpoint.instrument != InstrumentState::Validated {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::InstrumentNotQualified,
+                );
+            }
+            if let Outcome::Missing(_) = endpoint.outcome {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::RequiredOutcomeMissing,
+                );
+            }
+        }
+    }
+
+    for endpoint in &assessment.endpoints {
+        if let EndpointRule::HarmGuardrail {
+            maximum_acceptable_effect,
+        } = endpoint.rule
+        {
+            if let Outcome::Observed(interval) = endpoint.outcome {
+                if interval.upper > maximum_acceptable_effect {
+                    return QualificationResult::new(
+                        Disposition::Abstain,
+                        ReasonCode::HarmGuardrailUncertain,
+                    );
+                }
+            }
+        }
+    }
+
+    // Every prespecified benefit endpoint must clear its own meaningful-effect
+    // threshold. Endpoints are never collapsed into a composite person score.
+    for endpoint in &assessment.endpoints {
+        if let EndpointRule::Benefit {
+            minimum_meaningful_effect,
+        } = endpoint.rule
+        {
+            if endpoint.instrument != InstrumentState::Validated {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::InstrumentNotQualified,
+                );
+            }
+            if let Outcome::Missing(_) = endpoint.outcome {
+                return QualificationResult::new(
+                    Disposition::Abstain,
+                    ReasonCode::RequiredOutcomeMissing,
+                );
+            }
+            if let Outcome::Observed(interval) = endpoint.outcome {
+                if interval.upper < minimum_meaningful_effect {
+                    return QualificationResult::new(
+                        Disposition::NotQualified,
+                        ReasonCode::MinimumBenefitNotDemonstrated,
+                    );
+                }
+                if interval.lower < minimum_meaningful_effect {
+                    return QualificationResult::new(
+                        Disposition::Abstain,
+                        ReasonCode::BenefitUncertain,
+                    );
+                }
+            }
+        }
+    }
+
+    QualificationResult {
+        disposition: Disposition::ReadyForIndependentReview,
+        reasons: Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn digest(character: char) -> String {
+        std::iter::repeat(character).take(64).collect()
+    }
+
+    fn observed(estimate: f64, lower: f64, upper: f64) -> Outcome {
+        Outcome::Observed(Interval {
+            estimate,
+            lower,
+            upper,
+        })
+    }
+
+    fn valid_assessment() -> Assessment {
+        Assessment {
+            consent: ConsentState::Granted,
+            protocol: ProtocolState::Frozen,
+            inference: InferenceState::Qualified,
+            bindings: EvidenceBindings {
+                protocol_sha256: digest('a'),
+                inference_receipt_sha256: digest('b'),
+                measurement_receipt_sha256: digest('c'),
+                consent_receipt_sha256: digest('d'),
+            },
+            endpoints: vec![
+                Endpoint {
+                    id: "pvt_vigilance".to_string(),
+                    instrument: InstrumentState::Validated,
+                    rule: EndpointRule::Benefit {
+                        minimum_meaningful_effect: 0.20,
+                    },
+                    outcome: observed(0.30, 0.24, 0.36),
+                },
+                Endpoint {
+                    id: "sleep_efficiency".to_string(),
+                    instrument: InstrumentState::Validated,
+                    rule: EndpointRule::HarmGuardrail {
+                        maximum_acceptable_effect: 0.05,
+                    },
+                    outcome: observed(0.01, -0.01, 0.03),
+                },
+            ],
+        }
+    }
+
+    #[test]
+    fn qualified_assessment_is_ready_only_for_independent_review() {
+        let result = qualify_for_independent_review(&valid_assessment());
+        assert_eq!(result.disposition, Disposition::ReadyForIndependentReview);
+        assert!(result.reasons.is_empty());
+    }
+
+    #[test]
+    fn refusal_blocks() {
+        let mut assessment = valid_assessment();
+        assessment.consent = ConsentState::Refused;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Blocked
+        );
+    }
+
+    #[test]
+    fn withdrawal_blocks() {
+        let mut assessment = valid_assessment();
+        assessment.consent = ConsentState::Withdrawn;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Blocked
+        );
+    }
+
+    #[test]
+    fn unknown_consent_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.consent = ConsentState::Unknown;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn modified_protocol_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.protocol = ProtocolState::Modified;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn unqualified_inference_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.inference = InferenceState::Unqualified;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn exploratory_instrument_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].instrument = InstrumentState::Exploratory;
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn missing_sleep_guardrail_never_counts_as_safe() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[1].outcome = Outcome::Missing(MissingReason::DeviceFailure);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn observed_harm_breach_blocks_despite_large_benefit() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(1.2, 1.1, 1.3);
+        assessment.endpoints[1].outcome = observed(0.20, 0.12, 0.28);
+        let result = qualify_for_independent_review(&assessment);
+        assert_eq!(result.disposition, Disposition::Blocked);
+        assert_eq!(result.reasons, vec![ReasonCode::HarmGuardrailBreached]);
+    }
+
+    #[test]
+    fn overlapping_harm_interval_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[1].outcome = observed(0.04, 0.01, 0.08);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn benefit_below_threshold_is_not_qualified() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(0.10, 0.05, 0.15);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::NotQualified
+        );
+    }
+
+    #[test]
+    fn benefit_interval_crossing_threshold_abstains() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(0.22, 0.12, 0.32);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Abstain
+        );
+    }
+
+    #[test]
+    fn duplicate_endpoint_ids_are_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[1].id = assessment.endpoints[0].id.clone();
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn empty_endpoint_id_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].id = " ".to_string();
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn missing_benefit_endpoint_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints.retain(|endpoint| {
+            matches!(endpoint.rule, EndpointRule::HarmGuardrail { .. })
+        });
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn missing_harm_guardrail_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment
+            .endpoints
+            .retain(|endpoint| matches!(endpoint.rule, EndpointRule::Benefit { .. }));
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn malformed_digest_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.bindings.protocol_sha256 = "not-a-digest".to_string();
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn interval_with_nan_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(f64::NAN, 0.1, 0.3);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn reversed_interval_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(0.2, 0.4, 0.3);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+
+    #[test]
+    fn benefit_and_harm_remain_separate() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints[0].outcome = observed(10_000.0, 9_999.0, 10_001.0);
+        assessment.endpoints[1].outcome = observed(0.20, 0.15, 0.25);
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::Blocked
+        );
+    }
+
+    #[test]
+    fn no_endpoints_is_invalid() {
+        let mut assessment = valid_assessment();
+        assessment.endpoints.clear();
+        assert_eq!(
+            qualify_for_independent_review(&assessment).disposition,
+            Disposition::InvalidInput
+        );
+    }
+}
