@@ -9,7 +9,7 @@ AHR is not initially a wearable or a general readiness-score competitor. It is a
 | Platform | Publicly described emphasis | What AHR should independently test |
 |---|---|---|
 | Oura | Readiness contributors grouped around recovery, sleep and body balance, compared with personal baselines | Incremental prediction of direct cognitive outcomes beyond wearable signals |
-| WHOOP | Recovery based on HRV, RHR, respiratory rate, sleep, skin temperature and related signals; Behavior Insights compares logged habits with Recovery | Whether habit associations replicate under randomization and whether direct cognition/sleep outcomes add value |
+| WHOOP | Recovery based on HRV, RHR, respiratory rate, sleep, skin temperature and related signals. Its 15 Dec 2026 Behavior Insights compares journaled habits with Recovery after at least five "yes" and five "no" observations within 90 days; WHOOP describes these as associations, not causes. | Test whether randomized intervention contrasts add evidence beyond observational habit/recovery associations, using direct cognition and delayed sleep outcomes |
 | Apple Watch | Readiness score incorporates activity, daytime/overnight vitals and sleep; Apple states it is a general wellness feature, not a substitute for medical judgment | Calibration and incremental predictive value for task-specific cognitive outcomes |
 | Garmin | Training Readiness / Body Battery and physical training metrics | Whether physical readiness captures cognitive task performance or requires separate constructs |
 
