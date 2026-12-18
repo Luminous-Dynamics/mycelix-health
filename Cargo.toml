@@ -36,6 +36,8 @@ members = [
     "crates/hdc-core",
     "crates/hdc-experiments",
     "crates/health-validation",
+    # ── AHR evidence-qualified capability research core ──
+    "crates/ahr-core",
 
     # ── Tier 3: Behavioral Health (restored 2026-03-26) ──
     "zomes/mental_health/integrity",

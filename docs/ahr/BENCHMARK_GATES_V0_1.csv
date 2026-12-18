@@ -1,0 +1,31 @@
+gate_id,domain,gate,proposed_acceptance,evidence_required,status
+AHR-01,scope,No scalar person-value score,"No single composite used to rank people, deny services or authorize care",Schema and API review,Proposed
+AHR-02,consent,Consent fail-closed,"Refused/withdrawn blocks; unknown consent abstains",Rust tests and integration tests,Proposed
+AHR-03,protocol,Protocol freeze,"Modified or unverified protocol cannot qualify an assessment",Frozen protocol digest and tests,Proposed
+AHR-04,inference,Inference qualification,"No unqualified sampler/model can feed an eligible decision",SBC, Posterior SBC, convergence and exact oracles,Proposed
+AHR-05,measurement,Instrument profile,"Each instrument/task/device profile has versioned calibration report",Physical timing and reliability study,Proposed
+AHR-06,measurement,PVT-10 timing,"Bias, dispersion, drift and uncertainty measured with external hardware",Photodiode/input actuator report,Proposed
+AHR-07,measurement,Mobile PVT separation,"Mobile PVT is not pooled with PVT-10 without agreement qualification",Instrument IDs and Bland-Altman results,Proposed
+AHR-08,measurement,Test-retest reliability,"Reliability and minimum detectable change estimated for intended use",Prospective repeated-measures study,Proposed
+AHR-09,outcomes,Speed and accuracy,"Reaction time, lapses, false starts and accuracy reported separately",Preregistered analysis output,Proposed
+AHR-10,outcomes,Multidimensional endpoints,"Cognition, sleep, next-day function, burden and agency remain separate",Schema and reporting audit,Proposed
+AHR-11,safety,Non-compensatory harm,"Strong benefit cannot override a qualified harm breach",Adversarial Rust tests,Proposed
+AHR-12,safety,Missing harm data,"Missing/stale/unqualified harm endpoint cannot be treated as safe",Adversarial Rust and integration tests,Proposed
+AHR-13,causality,Randomized design,"Confirmatory policy evaluated under a prespecified randomized design",Preregistration and allocation audit,Proposed
+AHR-14,causality,Carryover,"Washout justified or carryover explicitly modelled",Protocol and simulation validation,Proposed
+AHR-15,causality,Time effects,"Period, sequence, time trend and practice effects accounted for",Simulation and prespecified analysis,Proposed
+AHR-16,missingness,Reason-coded missingness,"Every scheduled measure has explicit observed/missing reason",Missingness report and adversarial fixtures,Proposed
+AHR-17,statistics,Posterior calibration,"Prior SBC and data-conditional Posterior SBC pass for key functionals",SBC rank diagnostics and exact reference cases,Proposed
+AHR-18,statistics,Convergence,"All key label-invariant posterior functionals meet preregistered convergence/ESS criteria",Rank-normalized R-hat, ESS, MCSE report,Proposed
+AHR-19,model_criticism,Predictive adequacy,"Held-out checks and misspecification challenges included",SPC/PPC and predictive score receipts,Proposed
+AHR-20,personalization,Rare responders,"No material degradation of rare-responder recovery against specialist baselines",Synthetic challenge and prospective replication,Proposed
+AHR-21,decision,Measurement burden,"Assessment frequency justified by prospective information value and burden",Randomized measurement-burden study,Proposed
+AHR-22,agency,User control,"Refusal, pause and withdrawal do not incur penalty or affect unrelated services",UX tests and governance review,Proposed
+AHR-23,privacy,Data minimization,"No raw cognitive/health data placed in public repository or public community graph",Threat model and data-flow review,Proposed
+AHR-24,industry,Same-cohort comparison,"Vendor comparisons use same participant/task/time and independent outcomes",Preregistered benchmark card,Proposed
+AHR-25,industry,No direct score leaderboard,"Vendor proprietary scores not compared as interchangeable scales",Benchmark audit,Proposed
+AHR-26,efficacy,Meaningful effect,"Smallest effect of interest is outcome- and population-specific, preregistered",Protocol and stakeholder input,Proposed
+AHR-27,sleep,Sleep non-inferiority,"Sleep non-inferiority margin set before each study; no universal margin",Preregistered endpoint and confidence interval,Proposed
+AHR-28,external,Independent replication,"Primary result independently reproduced before superiority claim",Replication report,Proposed
+AHR-29,governance,No clinical authority,"AHR output is not diagnosis, prescription, treatment or device authorization",Documentation and interface audit,Proposed
+AHR-30,governance,No employer surveillance,"Individual readiness/cognitive data not exposed to employers for ranking",Access-control and policy tests,Proposed
