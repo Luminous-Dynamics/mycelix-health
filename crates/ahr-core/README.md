@@ -1,0 +1,28 @@
+# ahr-core
+
+AHR's dependency-free Rust reference gate for research-evidence qualification.
+
+This crate is deliberately narrow. It checks whether a pre-specified, evidence-bound, multidimensional assessment is complete enough to be **sent for independent human review**. It does not select interventions, prescribe treatment, certify safety, diagnose, or execute an action.
+
+## Run
+
+From the Mycelix Health workspace root:
+
+```sh
+cargo fmt --check
+cargo test -p ahr-core
+cargo clippy -p ahr-core --all-targets -- -D warnings
+```
+
+## Semantics
+
+- Benefit and harm endpoints remain separate.
+- Every assessment requires at least one benefit endpoint and one harm guardrail.
+- Consent refusal/withdrawal blocks; unknown consent abstains.
+- A non-frozen protocol, unqualified inference, exploratory instrument, or missing endpoint abstains.
+- A qualified harm interval fully beyond its predeclared ceiling blocks, regardless of benefit.
+- An interval crossing a harm ceiling abstains.
+- Every benefit endpoint must clear its own predeclared minimum meaningful effect.
+- SHA-256 bindings identify the protocol, inference receipt, measurement receipt and consent receipt. They do not establish authorship, authenticity or scientific truth.
+
+A `ReadyForIndependentReview` result is not treatment approval or clinical authorization.
